@@ -17,6 +17,7 @@ class Project extends Model
         'main_image',
         'video_url',
         'url',
+        'powerbi_url',
         'is_featured',
         'status',
         'is_available_for_purchase',

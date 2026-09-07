@@ -71,6 +71,13 @@ class ProjectResource extends Resource
                 ->placeholder('https://example.com')
                 ->maxLength(255)
                 ->helperText('رابط المعاينة المباشرة للمشروع (إن وجد)'),
+            Forms\Components\TextInput::make('powerbi_url')
+                ->label('رابط Power BI (اختياري)')
+                ->url()
+                ->nullable()
+                ->placeholder('https://app.powerbi.com/view?r=...')
+                ->maxLength(500)
+                ->helperText('رابط Embed لمشروع Power BI ليتم عرضه داخل الصفحة'),
             Forms\Components\Toggle::make('is_featured')
                 ->label('عرض في الصفحة الرئيسية؟'),
             Forms\Components\Select::make('types')

@@ -50,7 +50,7 @@
             @if(isset($projects) && count($projects) > 0)
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8" data-motion-stagger>
                     @foreach($projects as $project)
-                    <div class="stagger-item rounded-3xl bg-slate-950 border border-slate-800 hover:border-cyan-500/40 transition-all overflow-hidden flex flex-col justify-between group shadow-xl">
+                    <a href="{{ route('projects.show', $project->slug ?? $project) }}" class="stagger-item block rounded-3xl bg-slate-950 border border-slate-800 hover:border-cyan-500/40 transition-all overflow-hidden flex flex-col justify-between group shadow-xl">
                         
                         {{-- Image & Zoom --}}
                         <div class="relative h-60 w-full overflow-hidden bg-slate-900">
@@ -85,14 +85,13 @@
                             </p>
 
                             <div class="pt-4 border-t border-slate-800/80 flex items-center justify-between">
-                                <a href="{{ route('projects.show', $project->slug ?? $project) }}"
-                                   class="text-xs sm:text-sm font-bold text-cyan-400 hover:text-cyan-300 flex items-center gap-1.5 transition-colors">
+                                <div class="text-xs sm:text-sm font-bold text-cyan-400 group-hover:text-cyan-300 flex items-center gap-1.5 transition-colors">
                                     <span>استعراض التفاصيل الكاملة</span>
-                                    <i class="fas fa-arrow-left text-xs"></i>
-                                </a>
+                                    <i class="fas fa-arrow-left text-xs group-hover:-translate-x-1 transition-transform"></i>
+                                </div>
                             </div>
                         </div>
-                    </div>
+                    </a>
                     @endforeach
                 </div>
 

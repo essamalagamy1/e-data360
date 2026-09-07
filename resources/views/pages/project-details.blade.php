@@ -49,27 +49,136 @@
     <section class="py-16 bg-slate-900">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             
-            {{-- Main Featured Image (Zoomable) --}}
             @php
                 $mainImg = $project->main_image ? Storage::url($project->main_image) : ($project->featured_image ? Storage::url($project->featured_image) : null);
+                $allImages = collect();
+                if ($mainImg) $allImages->push($mainImg);
+                if ($project->projectImages) {
+                    foreach($project->projectImages as $img) {
+                        $allImages->push(Storage::url($img->image_path));
+                    }
+                }
             @endphp
-            @if($mainImg)
-            <div class="max-w-5xl mx-auto mb-16">
-                <a href="{{ $mainImg }}"
-                   data-fancybox="project-gallery"
-                   data-caption="{{ $project->title }}"
-                   class="block relative rounded-3xl overflow-hidden shadow-2xl border border-slate-800 group cursor-pointer">
-                    <img src="{{ $mainImg }}"
-                         alt="{{ $project->title }}"
-                         class="w-full h-auto object-cover group-hover:scale-[1.02] transition-transform duration-500">
-                    <div class="absolute inset-0 bg-slate-950/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                        <div class="px-5 py-2.5 rounded-full bg-cyan-500 text-slate-950 font-black text-sm flex items-center gap-2 shadow-xl">
-                            <i class="fas fa-search-plus"></i>
-                            <span>انقر لتكبير اللوحة بدقة عالية</span>
-                        </div>
+
+            {{-- Power BI Dashboard --}}
+            @if($project->powerbi_url)
+            <div class="mb-16 w-full rounded-3xl overflow-hidden shadow-2xl border border-slate-800 bg-slate-950 p-2 sm:p-4 relative">
+                <div class="flex items-center justify-between mb-4 px-2 mt-2">
+                    <h3 class="text-xl font-black text-white flex items-center gap-3">
+                        <i class="fas fa-chart-pie text-cyan-400 text-2xl"></i>
+                        <span>لوحة المعلومات التفاعلية</span>
+                    </h3>
+                    <div class="flex items-center gap-2 text-xs font-bold px-3 py-1.5 rounded-full bg-slate-900 text-slate-400 border border-slate-800">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                        مباشر وتفاعلي
                     </div>
-                </a>
+                </div>
+                <div class="w-full bg-[#f5f5f5] rounded-2xl overflow-hidden relative border border-slate-800/50" style="height: 750px;">
+                    <iframe 
+                        title="Power BI Dashboard" 
+                        class="w-full h-full absolute inset-0" 
+                        src="{{ $project->powerbi_url }}" 
+                        frameborder="0" 
+                        allowFullScreen="true">
+                    </iframe>
+                </div>
             </div>
+            @endif
+
+            {{-- All Images Carousel (Always shown if there are images) --}}
+            @if($allImages->count() > 0)
+            <div class="mb-16 w-full relative">
+                <div class="flex items-center gap-3 mb-6 px-2">
+                    <i class="fas fa-images text-cyan-400 text-xl"></i>
+                    <h3 class="text-xl font-bold text-white">لقطات من المشروع</h3>
+                </div>
+                
+                @if($project->powerbi_url)
+                <div class="swiper project-gallery-swiper-small rounded-2xl overflow-hidden">
+                @else
+                <div class="swiper project-gallery-swiper-big rounded-2xl overflow-hidden">
+                @endif
+                    <div class="swiper-wrapper">
+                        @foreach($allImages as $imageUrl)
+                        <div class="swiper-slide aspect-video bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden relative group">
+                            <a href="{{ $imageUrl }}" data-fancybox="project-carousel" class="block w-full h-full">
+                                <img src="{{ $imageUrl }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                                <div class="absolute inset-0 bg-slate-950/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                                    <i class="fas fa-search-plus text-white text-3xl drop-shadow-lg"></i>
+                                </div>
+                            </a>
+                        </div>
+                        @endforeach
+                    </div>
+                    <!-- Navigation -->
+                    @if($project->powerbi_url)
+                    <div class="swiper-button-next !text-cyan-400 after:!text-2xl drop-shadow-md bg-slate-950/50 w-10 h-10 rounded-full !right-2 hidden sm:flex"></div>
+                    <div class="swiper-button-prev !text-cyan-400 after:!text-2xl drop-shadow-md bg-slate-950/50 w-10 h-10 rounded-full !left-2 hidden sm:flex"></div>
+                    @else
+                    <div class="swiper-button-next !text-cyan-400 after:!text-3xl drop-shadow-md bg-slate-950/50 w-14 h-14 rounded-full !right-4 hidden sm:flex"></div>
+                    <div class="swiper-button-prev !text-cyan-400 after:!text-3xl drop-shadow-md bg-slate-950/50 w-14 h-14 rounded-full !left-4 hidden sm:flex"></div>
+                    @endif
+                    <div class="swiper-pagination !bottom-0 pb-4"></div>
+                </div>
+            </div>
+            <style>
+                .project-gallery-swiper-small, .project-gallery-swiper-big { padding-bottom: 3rem !important; }
+                .swiper-pagination-bullet { background: #cbd5e1; opacity: 0.5; }
+                .swiper-pagination-bullet-active { background: #22d3ee; opacity: 1; }
+            </style>
+            <script>
+                document.addEventListener('DOMContentLoaded', function() {
+                    @if($project->powerbi_url)
+                    new Swiper('.project-gallery-swiper-small', {
+                        slidesPerView: 1.2,
+                        spaceBetween: 16,
+                        loop: false,
+                        navigation: {
+                            nextEl: '.swiper-button-next',
+                            prevEl: '.swiper-button-prev',
+                        },
+                        pagination: {
+                            el: '.swiper-pagination',
+                            clickable: true,
+                        },
+                        breakpoints: {
+                            640: { slidesPerView: 2.2, spaceBetween: 16 },
+                            1024: { slidesPerView: 3.2, spaceBetween: 20 },
+                        }
+                    });
+                    @else
+                    new Swiper('.project-gallery-swiper-big', {
+                        slidesPerView: 1,
+                        spaceBetween: 20,
+                        loop: true,
+                        autoplay: {
+                            delay: 3000,
+                            disableOnInteraction: false,
+                        },
+                        effect: 'creative',
+                        creativeEffect: {
+                            prev: {
+                                shadow: true,
+                                translate: ["-20%", 0, -1],
+                                scale: 0.9,
+                                opacity: 0,
+                            },
+                            next: {
+                                translate: ["100%", 0, 0],
+                            },
+                        },
+                        navigation: {
+                            nextEl: '.swiper-button-next',
+                            prevEl: '.swiper-button-prev',
+                        },
+                        pagination: {
+                            el: '.swiper-pagination',
+                            clickable: true,
+                        }
+                    });
+                    @endif
+                });
+            </script>
             @endif
 
             {{-- 2 Columns Grid: Details vs Sidebar --}}
@@ -89,30 +198,6 @@
                         </div>
                     </div>
 
-                    {{-- Image Gallery --}}
-                    @if($project->projectImages && $project->projectImages->count() > 0)
-                    <div class="space-y-4">
-                        <h3 class="text-xl font-bold text-white flex items-center gap-2">
-                            <i class="fas fa-images text-cyan-400"></i>
-                            <span>لقطات إضافية من لوحة التحكم</span>
-                        </h3>
-                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-4">
-                            @foreach($project->projectImages as $img)
-                            <a href="{{ Storage::url($img->image_path) }}"
-                               data-fancybox="project-gallery"
-                               data-caption="{{ $img->caption ?? $project->title }}"
-                               class="group relative rounded-2xl overflow-hidden border border-slate-800 hover:border-cyan-500/50 aspect-video block bg-slate-950">
-                                <img src="{{ Storage::url($img->image_path) }}"
-                                     alt="{{ $img->caption }}"
-                                     class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
-                                <div class="absolute inset-0 bg-slate-950/30 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                                    <i class="fas fa-expand text-white text-lg"></i>
-                                </div>
-                            </a>
-                            @endforeach
-                        </div>
-                    </div>
-                    @endif
 
                     {{-- Video Demonstration --}}
                     @if($project->video_url)
