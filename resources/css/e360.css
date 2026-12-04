@@ -1764,3 +1764,4 @@ html.js .x-team.is-in .x-org__node:hover { transform: translateY(-4px); transiti
     .x-team .x-org__who p { font-size: .78rem; }
 }
 @media (prefers-reduced-motion: reduce) { html.js .x-team .x-org__node { opacity: 1; transform: none; transition: none; } }
+@media (max-width: 760px) { .x-hero .x-float { display: none; } }
