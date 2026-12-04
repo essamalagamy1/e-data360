@@ -1744,3 +1744,23 @@ html.e360 a, html.e360 button { touch-action: manipulation; }
     .x-menu a { font-size: 1.3rem; }
 }
 @media (max-width: 760px) { .x-menu { background: var(--bg); } }
+
+/* ---------- About v4.3: the team side by side, all on one level (he asked: no one above the others) ---------- */
+.x-team { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 20px; }
+.x-team .x-org__node { width: calc((100% - 3 * 20px) / 4); max-width: 280px; padding: 24px 16px 20px; }
+.x-team .x-org__node .x-crew__pic { width: 84px; height: 84px; }
+.x-team .x-org__node .x-crew__pic svg { width: 66px; height: 66px; }
+.x-team .x-org__who h3 { font-size: 1.3rem; }
+html.js .x-team .x-org__node { opacity: 0; transform: translateY(22px); transition: opacity .5s ease, transform .7s var(--ease), box-shadow .35s var(--ease); transition-delay: calc(var(--i, 0) * .09s); }
+html.js .x-team.is-in .x-org__node { opacity: 1; transform: none; }
+html.js .x-team.is-in .x-org__node:hover { transform: translateY(-4px); transition-delay: 0s; }
+@media (max-width: 1000px) { .x-team .x-org__node { width: calc((100% - 2 * 20px) / 3); } }
+@media (max-width: 760px) {
+    .x-team { gap: 12px; }
+    .x-team .x-org__node { width: calc((100% - 12px) / 2); flex-direction: column; text-align: center; gap: 0; padding: 16px 10px 14px; }
+    .x-team .x-org__node .x-crew__pic { width: 64px; height: 64px; margin: 0 0 10px; }
+    .x-team .x-org__node .x-crew__pic svg { width: 50px; height: 50px; }
+    .x-team .x-org__who h3 { font-size: 1.1rem; text-align: center; }
+    .x-team .x-org__who p { font-size: .78rem; }
+}
+@media (prefers-reduced-motion: reduce) { html.js .x-team .x-org__node { opacity: 1; transform: none; transition: none; } }

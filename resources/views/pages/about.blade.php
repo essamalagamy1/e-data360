@@ -43,12 +43,8 @@
             .'<rect x="12" y="43" width="26" height="17" rx="3" class="g-fill g-drop g-d1" opacity=".55"/><rect x="42" y="43" width="26" height="7" rx="2" class="g-fill g-drop g-d2" opacity=".4"/><rect x="42" y="53" width="18" height="7" rx="2" class="g-fill g-drop g-d3" opacity=".3"/>',
     ];
 
-    // Who sits where in the org chart
+    // The team, in the order of lang/*/site.php
     $team = collect(__('site.team'));
-    $lead = $team->firstWhere('level', 'lead');
-    $ops = $team->firstWhere('level', 'ops');
-    $groupColor = ['data' => 'var(--accent-3)', 'slides' => 'var(--aqua)', 'web' => 'var(--emerald)'];
-    $groups = collect(__('site.team_groups'))->map(fn ($label, $key) => ['key' => $key, 'label' => $label, 'people' => $team->where('group', $key)->values()])->filter(fn ($g) => $g['people']->count())->values();
 
     // Real dashboards from our own sample work, for the pictures on this page
     $shots = collect(\App\Support\ProjectCards::all())->filter(fn ($p) => collect($p['types'])->pluck('slug')->contains('dashbord-power-bi'))->take(5)->values();
@@ -105,12 +101,9 @@
         </div>
     </section>
 
-    {{-- The team as an org chart standing on a tilted plane: it rises flat as it scrolls in, the lines draw, then each person appears --}}
+    {{-- The team side by side, everyone on the same level: equal cards that rise in one after another --}}
     @php
-        $node = fn ($m, $c, $i, $size = '') => '<article class="x-org__node'.($size ? ' x-org__node--'.$size : '').'" style="--c: '.$c.'; --i: '.$i.'">'
-            .'<div class="x-crew__pic"><svg viewBox="0 0 80 80" aria-hidden="true">'.($glyph[$m['glyph']] ?? '').'</svg></div>'
-            .'<div class="x-org__who"><h3 lang="en" dir="ltr">'.e($m['name']).'</h3><p>'.e($m['role']).'</p></div></article>';
-        $n = 0;
+        $teamColor = ['pm' => 'var(--accent)', 'ops' => 'var(--accent-2)', 'design' => 'var(--accent-3)', 'analysis' => 'var(--accent-3)', 'clean' => 'var(--accent-3)', 'slides' => 'var(--aqua)', 'web' => 'var(--emerald)'];
     @endphp
     <section class="x-section" aria-labelledby="team-title">
         <div class="x-wrap">
@@ -118,25 +111,14 @@
                 <h2 id="team-title">{{ __('site.about.team_title') }}</h2>
                 <p>{{ __('site.about.team_lead') }}</p>
             </header>
-            <div class="x-org" data-org>
-                <div class="x-org__plane">
-                    <div class="x-org__top">
-                        @if($lead){!! $node($lead, 'var(--accent)', $n++, 'lead') !!}@endif
-                        @if($ops)<span class="x-org__v" aria-hidden="true"></span>{!! $node($ops, 'var(--accent-2)', $n++, 'ops') !!}@endif
-                    </div>
-                    <span class="x-org__v x-org__v--down" aria-hidden="true"></span>
-                    <ul class="x-org__teams">
-                        @foreach($groups as $g)
-                            <li class="x-org__team" style="--c: {{ $groupColor[$g['key']] ?? 'var(--accent)' }}; --w: {{ $g['people']->count() }}">
-                                <p class="x-org__label">{{ $g['label'] }}</p>
-                                <div class="x-org__members">
-                                    @foreach($g['people'] as $m){!! $node($m, $groupColor[$g['key']] ?? 'var(--accent)', $n++) !!}@endforeach
-                                </div>
-                            </li>
-                        @endforeach
-                    </ul>
-                </div>
-            </div>
+            <ul class="x-team" data-org>
+                @foreach($team as $i => $m)
+                    <li class="x-org__node" style="--c: {{ $teamColor[$m['glyph']] ?? 'var(--accent)' }}; --i: {{ $i }}">
+                        <div class="x-crew__pic"><svg viewBox="0 0 80 80" aria-hidden="true">{!! $glyph[$m['glyph']] ?? '' !!}</svg></div>
+                        <div class="x-org__who"><h3 lang="en" dir="ltr">{{ $m['name'] }}</h3><p>{{ $m['role'] }}</p></div>
+                    </li>
+                @endforeach
+            </ul>
         </div>
     </section>
 
