@@ -29,3 +29,12 @@ Artisan::command('analytics:fetch', function () {
     FetchAnalyticsData::dispatch();
     $this->info('Analytics data fetch job dispatched!');
 })->purpose('Manually fetch analytics data');
+
+// Make the small WebP copies the galleries use (also made on first view; run after a deploy to warm them up)
+Artisan::command('thumbs:make', function () {
+    $n = 0;
+    foreach (\App\Support\ProjectCards::all() as $p) {
+        $n++;
+    }
+    $this->info("thumbnails ready for {$n} projects");
+})->purpose('Make WebP thumbnails for project images');

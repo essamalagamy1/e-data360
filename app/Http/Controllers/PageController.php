@@ -16,20 +16,17 @@ class PageController extends Controller
     public function about()
     {
         return view('pages.about', [
-            'heroSection' => HeroSection::where('page', 'about')->where('is_active', true)->first(),
-            'stats' => Stat::where('page', 'about')->where('is_active', true)->orderBy('order')->get(),
-            'features' => Feature::where('section', 'core_values')->where('is_active', true)->orderBy('order')->get(),
+            'seo' => SeoSetting::where('page', 'about')->first(),
+            'stats' => Stat::where('page', 'home')->where('is_active', true)->orderBy('order')->get(),
             'companySettings' => CompanySetting::first(),
-            'socialLinks' => SocialLink::where('is_active', true)->get(),
         ]);
     }
 
     public function services()
     {
         return view('pages.services', [
-            'heroSection' => HeroSection::where('page', 'services')->where('is_active', true)->first(),
-            'stats' => Stat::where('page', 'services')->where('is_active', true)->orderBy('order')->get(),
-            'services' => Service::where('is_active', true)->with('features')->orderBy('order')->paginate(6)->withQueryString(),
+            'seo' => SeoSetting::where('page', 'services')->first(),
+            'services' => Service::where('is_active', true)->with('features')->orderBy('order')->get(),
             'companySettings' => CompanySetting::first(),
             'socialLinks' => SocialLink::where('is_active', true)->get(),
         ]);

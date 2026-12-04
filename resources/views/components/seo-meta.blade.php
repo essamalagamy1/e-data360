@@ -16,7 +16,7 @@
 
     // Active services for WebMCP tools
     $activeServicesForMcp = \App\Models\Service::where('is_active', true)
-        ->get(['id', 'title', 'slug', 'price_starting', 'duration', 'short_description'])
+        ->get(['id', 'title', 'slug', 'duration', 'short_description'])
         ->toArray();
 
     $company = \App\Models\CompanySetting::first();
@@ -120,7 +120,7 @@
     const webMcpTools = [
         {
             name: "get_services_catalog",
-            description: "Retrieve E-DATA360 active data analytics services, Excel & Power BI dashboard solutions, and pricing in Saudi Riyals (SAR).",
+            description: "Retrieve E-DATA360 active data analytics services, Excel & Power BI dashboard solutions.",
             inputSchema: {
                 type: "object",
                 properties: {

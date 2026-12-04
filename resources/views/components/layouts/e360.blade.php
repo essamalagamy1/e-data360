@@ -1,0 +1,102 @@
+@props(['seo' => null, 'page' => 'page', 'companySettings' => null])
+@php
+    $locale = app()->getLocale();
+    $dir = $locale === 'ar' ? 'rtl' : 'ltr';
+    $analyticsSettings = \App\Models\AnalyticsSetting::first();
+    $companySettings = $companySettings ?? \App\Models\CompanySetting::first();
+    $cleanWhatsapp = preg_replace('/[^0-9]/', '', $companySettings->whatsapp_number ?? '+966553970641');
+@endphp
+<!DOCTYPE html>
+<html lang="{{ $locale }}" dir="{{ $dir }}" data-theme="light" class="e360">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#F0F8F5" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#001B35" media="(prefers-color-scheme: dark)">
+    {{-- Theme before first paint (from the device's setting), so nobody sees a flash of the other mode --}}
+    <script>
+        (function () {
+            try {
+                document.documentElement.classList.add('js');
+                var saved = localStorage.getItem('e360-theme');
+                // the visitor's own device decides, unless they picked one with the button here
+                var theme = saved || (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+                document.documentElement.setAttribute('data-theme', theme);
+            } catch (e) {}
+        })();
+    </script>
+
+    @if($analyticsSettings && $analyticsSettings->ga_enabled && $analyticsSettings->ga_measurement_id)
+        {{-- analytics loads once the page has finished and settled, so it never slows the first view --}}
+        <script>
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            gtag('js', new Date());
+            gtag('config', '{{ $analyticsSettings->ga_measurement_id }}');
+            window.e360Later = window.e360Later || [];
+            e360Later.push('https://www.googletagmanager.com/gtag/js?id={{ $analyticsSettings->ga_measurement_id }}');
+        </script>
+    @endif
+
+    <x-seo-meta :seo="$seo" />
+
+    {{-- small icons made from the logo mark (the uploaded favicon was a 400 KB picture) + the phone home-screen app --}}
+    <link rel="icon" type="image/png" sizes="32x32" href="/brand/icons/favicon-32.png">
+    <link rel="apple-touch-icon" href="/brand/icons/apple-touch-icon.png">
+    <link rel="manifest" href="/site.webmanifest">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="E-Data 360">
+
+    {{-- Thmanyah is served from the site itself; Alan Sans only draws the English logo word --}}
+    <link rel="preload" href="/fonts/thmanyah/thmanyahsans-Regular.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/fonts/thmanyah/thmanyahsans-Bold.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Alan+Sans:wght@600;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+</head>
+<body class="x-body" data-page="{{ $page }}">
+    <a class="x-skip" href="#main">{{ $locale === 'ar' ? 'انتقل للمحتوى' : 'Skip to content' }}</a>
+
+    <x-e360.nav :companySettings="$companySettings" />
+
+    <main id="main" class="x-main">
+        {{ $slot }}
+    </main>
+
+    <x-e360.footer :companySettings="$companySettings" />
+
+    <a class="x-wa" href="https://wa.me/{{ $cleanWhatsapp }}?text={{ urlencode(__('site.cta.wa_text')) }}" target="_blank" rel="noopener" aria-label="{{ __('site.cta.whatsapp') }}">
+        <x-e360.icon name="whatsapp" />
+    </a>
+
+    @if($analyticsSettings && $analyticsSettings->gtm_enabled && $analyticsSettings->gtm_container_id)
+        <script>
+            (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','{{ $analyticsSettings->gtm_container_id }}');
+        </script>
+    @endif
+    @if($analyticsSettings && $analyticsSettings->fb_pixel_enabled && $analyticsSettings->fb_pixel_id)
+        <script>
+            // Loaded only after cookie consent, same as the old layout
+            function loadFacebookPixel() {
+            !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+            fbq('init', '{{ $analyticsSettings->fb_pixel_id }}'); fbq('track', 'PageView');
+            }
+        </script>
+    @endif
+    <script>
+        window.ANALYTICS_SITE_KEY = 'UoA5RqUCM3AnoV7icu8b8MP5zYan1wOa';
+        window.ANALYTICS_API_URL = 'https://analytics.nafezly.com/api/analytics/track';
+    </script>
+    <script>
+        // third-party scripts (analytics) wait until the page is loaded and the browser is idle
+        (window.e360Later = window.e360Later || []).push('https://analytics.nafezly.com/js/analytics.js');
+        addEventListener('load', function () {
+            var go = function () { e360Later.forEach(function (src) { var s = document.createElement('script'); s.async = true; s.src = src; document.head.appendChild(s); }); };
+            setTimeout(function () { (window.requestIdleCallback || function (f) { f(); })(go); }, 1500);
+        });
+    </script>
+</body>
+</html>

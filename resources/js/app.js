@@ -1,4 +1,6 @@
 import './bootstrap';
+import { boot } from './e360/index.js';
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 import { animate, inView, scroll, stagger } from 'motion';
 
 document.addEventListener('DOMContentLoaded', () => {

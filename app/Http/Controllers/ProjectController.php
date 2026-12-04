@@ -10,35 +10,12 @@ class ProjectController extends Controller
 {
     public function index(Request $request)
     {
-        // Get the selected type from query parameter
-        $selectedType = $request->query('type');
-        
-        // Build the query
-        $query = Project::where('status', 'published')
-            ->with('types'); // Eager load types relationship
-        
-        // Filter by type if specified
-        if ($selectedType) {
-            $query->whereHas('types', function ($q) use ($selectedType) {
-                $q->where('slug', $selectedType);
-            });
-        }
-        
-        $projects = $query->latest()->paginate(9)->withQueryString();
-        $seo = SeoSetting::where('page', 'portfolio')->first();
-        
-        // Get all active project types for the filter
-        $projectTypes = \App\Models\ProjectType::active()->ordered()->get();
-        
+        // Every published project goes to the 3D gallery at once; filtering happens in the page.
         return view('pages.portfolio', [
-            'projects' => $projects,
-            'seo' => $seo,
-            'projectTypes' => $projectTypes,
-            'selectedType' => $selectedType,
-            'heroSection' => \App\Models\HeroSection::where('page', 'portfolio')->where('is_active', true)->first(),
-            'stats' => \App\Models\Stat::where('page', 'portfolio')->where('is_active', true)->orderBy('order')->get(),
+            'projects' => \App\Support\ProjectCards::all(),
+            'selectedType' => $request->query('type'),
+            'seo' => SeoSetting::where('page', 'portfolio')->first(),
             'companySettings' => \App\Models\CompanySetting::first(),
-            'socialLinks' => \App\Models\SocialLink::where('is_active', true)->get(),
         ]);
     }
 

@@ -152,7 +152,7 @@ class AgentDiscoveryMiddleware
 
         $md .= "## الخدمات المتوفرة (Services):\n";
         foreach ($services as $service) {
-            $pricing = $service->price_starting ? " [السعر: {$service->price_label} {$service->price_starting}]" : ($service->duration ? " [المدة: {$service->duration}]" : '');
+            $pricing = $service->duration ? " [المدة: {$service->duration}]" : ''; // no prices published
             $md .= "### {$service->title}{$pricing}\n";
             $md .= strip_tags($service->short_description ?: $service->description) . "\n\n";
         }
@@ -185,9 +185,6 @@ class AgentDiscoveryMiddleware
 
         foreach ($services as $s) {
             $md .= "## {$s->title}\n";
-            if ($s->price_starting) {
-                $md .= "**السعر:** {$s->price_label} {$s->price_starting}\n";
-            }
             if ($s->duration) {
                 $md .= "**المدة والتسليم:** {$s->duration}\n";
             }

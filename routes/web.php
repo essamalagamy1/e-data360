@@ -13,6 +13,14 @@ use App\Http\Controllers\TestimonialController;
 use App\Services\GoogleReviewsService;
 use Illuminate\Support\Facades\Route;
 
+// Site language switch (Arabic / English); the choice is kept in the session
+Route::get('/lang/{locale}', function (string $locale) {
+    if (in_array($locale, \App\Http\Middleware\SetLocale::SUPPORTED, true)) {
+        session(['locale' => $locale]);
+    }
+    return redirect()->back(fallback: route('home'));
+})->name('lang.switch');
+
 // Public Website Routes
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/about-us', [PageController::class, 'about'])->name('about');

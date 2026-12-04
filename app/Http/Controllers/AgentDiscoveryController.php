@@ -77,7 +77,7 @@ class AgentDiscoveryController extends Controller
                     'representativeQueries' => [
                         'what data analytics and dashboard services does E-DATA360 provide in Saudi Arabia',
                         'request a custom Power BI or Excel dashboard for a Saudi business',
-                        'get Power BI training course details and pricing in Riyadh',
+                        'get Power BI training course details in Riyadh',
                         'track company KPIs and performance metrics in Saudi Arabia',
                     ],
                 ],
@@ -88,7 +88,7 @@ class AgentDiscoveryController extends Controller
                     'url' => "{$siteUrl}/.well-known/agent-skills/dashboard-request/SKILL.md",
                     'representativeQueries' => [
                         'how to submit a custom Excel or Power BI dashboard design request',
-                        'what are the pricing plans and delivery timelines for dashboards in SAR',
+                        'what are the delivery timelines for dashboards',
                     ],
                 ],
                 [
@@ -107,7 +107,7 @@ class AgentDiscoveryController extends Controller
                     'type' => 'application/vnd.oai.openapi+json;version=3.0',
                     'url' => "{$siteUrl}/openapi.json",
                     'representativeQueries' => [
-                        'fetch services catalog and pricing programmatically',
+                        'fetch services catalog programmatically',
                         'submit dashboard inquiries and quote requests via API',
                     ],
                 ],
@@ -152,7 +152,7 @@ class AgentDiscoveryController extends Controller
             'tools' => [
                 [
                     'name' => 'get_services_catalog',
-                    'description' => 'List all active data analytics, Power BI, Excel dashboards, and business performance packages with pricing in SAR and delivery times.',
+                    'description' => 'List all active data analytics, Power BI, Excel dashboards, and business performance packages with delivery times.',
                     'inputSchema' => [
                         'type' => 'object',
                         'properties' => [
@@ -500,7 +500,7 @@ MARKDOWN;
 
         $md .= "## الخدمات الرئيسية المتاحة\n";
         foreach ($services as $s) {
-            $priceText = $s->price_starting ? " (السعر: {$s->price_label} {$s->price_starting})" : ($s->duration ? " (المدة: {$s->duration})" : '');
+            $priceText = $s->duration ? " (المدة: {$s->duration})" : ''; // no prices published
             $md .= "- **[{$s->title}]({$siteUrl}/services#{$s->slug})**: " . strip_tags($s->short_description ?: $s->description) . "{$priceText}\n";
         }
 
@@ -545,9 +545,6 @@ MARKDOWN;
         foreach ($services as $s) {
             $md .= "### {$s->title}\n";
             $md .= "- الوصف: " . strip_tags($s->description ?: $s->short_description) . "\n";
-            if ($s->price_starting) {
-                $md .= "- السعر: {$s->price_label} {$s->price_starting}\n";
-            }
             if ($s->duration) {
                 $md .= "- المدة والتسليم: {$s->duration}\n";
             }
@@ -609,7 +606,7 @@ MARKDOWN;
                 ],
                 '/services' => [
                     'get' => [
-                        'summary' => 'List all data analytics services and pricing',
+                        'summary' => 'List all data analytics services',
                         'responses' => [
                             '200' => ['description' => 'Array of active services'],
                         ],
@@ -727,8 +724,8 @@ author: E-DATA360 Analytics
 Use this skill when a user or client wants to design, build, or upgrade an Excel or Power BI interactive dashboard.
 
 ## Capabilities
-1. Request quotes for Excel dashboards starting at 320 SAR.
-2. Request quotes for Power BI interactive dashboards starting at 350 SAR.
+1. Request a quote for an Excel dashboard.
+2. Request a quote for a Power BI interactive dashboard.
 3. Inquire about monthly business performance monitoring packages.
 
 ## Required Parameters

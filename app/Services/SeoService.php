@@ -117,10 +117,8 @@ class SeoService
             foreach ($services as $service) {
                 $serviceUrl = route('services') . '#' . ($service->slug ?: $service->id);
                 $servicesCatalog[] = [
+                    // No prices on the site or in its structured data (owner's decision, 2026-12-03).
                     '@type' => 'Offer',
-                    'priceCurrency' => 'SAR',
-                    'price' => $service->price_starting ? preg_replace('/[^0-9.]/', '', $service->price_starting) : '320',
-                    'priceValidUntil' => now()->addYear()->format('Y-m-d'),
                     'availability' => 'https://schema.org/InStock',
                     'url' => $serviceUrl,
                     'itemOffered' => [
@@ -264,7 +262,6 @@ class SeoService
             'description' => $company?->about_short ?: "شريكك الموثوق لتحليل البيانات وهندسة لوحات التحكم التفاعلية للمنشآت في المملكة العربية السعودية.",
             'telephone' => $company?->phone_primary ?: '+966553970641',
             'email' => $company?->main_email ?: 'work@e-data360.com',
-            'priceRange' => 'SAR 320 - SAR 10000',
             'currenciesAccepted' => 'SAR',
             'paymentAccepted' => 'Bank Transfer, Mada, Apple Pay, Credit Card',
             'aggregateRating' => $ratingData,
