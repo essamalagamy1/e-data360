@@ -47,7 +47,7 @@ const LAYOUTS = {
         size: (W) => clamp(W * 0.2, 170, 300),
         unit: (g) => g.cw * 0.85,
         radius: (g) => { const step = TAU / g.slots; return (g.cw * 1.1) / (2 * Math.sin(step / 2)); },
-        scene: (g) => `translateY(-6%) translateZ(${(-LAYOUTS.ring.radius(g) * 0.92).toFixed(0)}px) rotateX(-10deg)`,
+        scene: (g) => `translateY(${g.teaser ? -17 : -6}%) translateZ(${(-LAYOUTS.ring.radius(g) * 0.92).toFixed(0)}px) rotateX(-10deg)`,
         pose(d, g) {
             const step = TAU / g.slots;
             const R = LAYOUTS.ring.radius(g);
@@ -101,7 +101,7 @@ export function createGallery(root, { items, t = {}, teaser = false, total = 0, 
     let pos = 0, target = 0, scrollShift = 0;
     let raf = 0, visible = false, auto = (teaser || mode === 'coil') && !reducedMotion(), idleUntil = 0, hover = false;
     let drag = null;
-    let geo = { W: 0, H: 0, cw: 260, n: 0, rows: 3, dir: 1, slots: 14, step: teaser ? 120 : 160 };
+    let geo = { W: 0, H: 0, cw: 260, n: 0, rows: 3, dir: 1, slots: 14, step: teaser ? 120 : 160, teaser };   // the home ring sits higher in a shorter box
     let nowIdx = -1;
 
     const scene = el('div', { class: 'x-gallery__scene' });

@@ -113,7 +113,7 @@
         </div>
     </section>
 
-    {{-- ============ WORK: our own sample projects, in the same «menu» showcase as /portfolio ============ --}}
+    {{-- ============ WORK: our own sample projects, in the 3D ring (same as «حلقة» on /portfolio) ============ --}}
     <section class="x-section x-work" aria-labelledby="work-title">
         <div class="x-wrap">
             <header class="x-head x-head--row">
@@ -125,7 +125,17 @@
                 <a class="x-btn x-btn--ghost" href="{{ route('portfolio') }}">{{ __('site.work.all') }}</a>
             </header>
         </div>
-        <x-e360.project-show :wa="preg_replace('/[^0-9]/', '', $companySettings->whatsapp_number ?? '966553970641')" />
+        {{-- the same 3D ring as «حلقة» on /portfolio: turns on its own, drag it, press a card to open it --}}
+        <div class="x-gallery x-gallery--teaser" data-gallery data-teaser data-mode="grid" data-start-mode="ring">
+            <div class="x-gallery__scene">
+                @foreach(array_slice($projects, 0, 18) as $p)
+                    <a class="x-card" href="{{ $p['url'] }}">
+                        <img src="{{ $p['img'] }}" alt="" loading="lazy">
+                        <span class="x-card__t">{{ $p['title'] }}</span>
+                    </a>
+                @endforeach
+            </div>
+        </div>
     </section>
 
     {{-- ============ CLIENTS + REVIEWS: the sector band (balls thrown up and falling back) and the review card ============ --}}

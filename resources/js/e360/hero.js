@@ -21,7 +21,7 @@ export function initHero(data) {
         hero.classList.add('is-built', 'is-landed');
         dash.showDonut(true);
         dash.animateIn();
-        pilot.start(1800);
+        pilot.start(1000);   // the pointer comes in one second after the board is whole (also after «replay»)
     };
 
     const play = () => {
@@ -96,12 +96,12 @@ function assemble(dashEl) {
 
 /* ---------------------------------------------------------------- the demo pointer
    Moves to a part of the dashboard, clicks it (the real click handler runs, so the filters really change),
-   waits, and moves on. Stops the moment a visitor's own mouse or finger comes into the dashboard. */
+   waits, and moves on. Steps aside while a visitor uses the board, and comes back two seconds after they stop. */
 
 function demoPointer(hero, dashEl) {
     const cur = hero.querySelector('[data-cursor]');
     if (!cur || reducedMotion()) return { start() {}, stop() {} };
-    let timer = 0, step = 0, active = false, paused = false, visible = true;
+    let timer = 0, step = 0, active = false, paused = false, visible = true, ready = false;   // ready: the board is whole
     const pick = (sel, n = 0) => dashEl.querySelectorAll(sel)[n];
     const script = [
         () => pick('.x-legend li', 1),
@@ -143,11 +143,22 @@ function demoPointer(hero, dashEl) {
         }, 900);
     };
 
-    dashEl.addEventListener('pointerenter', () => { paused = true; clearTimeout(timer); cur.classList.remove('is-on'); });
-    dashEl.addEventListener('pointerleave', () => {
-        clearTimeout(timer);
-        timer = setTimeout(() => { paused = false; next(); }, 5000);
-    });
+    // A visitor's own hand takes over: the pointer leaves at once, and comes back two seconds after
+    // the last touch, click, scroll or mouse move on the board, starting a fresh round if the last one ended.
+    const IDLE = 2000;
+    const busy = () => {
+        if (!ready) return;   // still gathering: the pointer has not started yet
+        paused = true; clearTimeout(timer); cur.classList.remove('is-on');
+        timer = setTimeout(() => {
+            paused = false;
+            if (!active) { active = true; step = 0; }
+            if (step >= script.length) step = 0;
+            next();
+        }, IDLE);
+    };
+    ['pointerdown', 'pointermove', 'wheel', 'keydown'].forEach((ev) => dashEl.addEventListener(ev, (e) => {
+        if (e.isTrusted) busy();
+    }, { passive: true }));
     new IntersectionObserver(([e]) => {
         visible = e.isIntersecting;
         clearTimeout(timer);
@@ -156,11 +167,11 @@ function demoPointer(hero, dashEl) {
 
     return {
         start(delay = 0) {
-            active = true; step = 0; clearTimeout(timer);
+            active = true; ready = true; paused = false; step = 0; clearTimeout(timer);
             const d = dashEl.getBoundingClientRect();
             place(d.width * 0.92, d.height * 0.1, 0);
             timer = setTimeout(next, delay);
         },
-        stop() { active = false; clearTimeout(timer); cur.classList.remove('is-on'); },
+        stop() { active = false; ready = false; paused = false; clearTimeout(timer); cur.classList.remove('is-on'); },
     };
 }

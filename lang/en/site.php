@@ -102,7 +102,7 @@ return [
 
     'work' => [
         'heading' => 'Samples of our work',
-        'lead' => 'We have delivered 480+ projects for 300+ clients. These are samples we designed to the same standard. They change on their own, or pick one from the strip below and open it for the details.',
+        'lead' => 'We have delivered 480+ projects for 300+ clients. These are samples we designed to the same standard. The ring turns on its own: drag it, and press any sample to see the details.',
         'notice' => 'Everything shown here is our own sample work with demo data. Our clients’ files and data stay private: we never show or share them.',
         'all' => 'All work',
         'open' => 'Open project',

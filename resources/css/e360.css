@@ -366,7 +366,8 @@ html.e360 img { max-width: 100%; }
    GALLERY (ring / tunnel / wall / grid)
    ========================================================================== */
 .x-gallery { position: relative; height: min(78vh, 720px); perspective: 1400px; perspective-origin: 50% 45%; cursor: grab; user-select: none; touch-action: pan-y; overflow: hidden; }
-.x-gallery--teaser { height: min(64vh, 580px); }
+.x-gallery--teaser { height: min(56vh, 520px); }
+@media (max-width: 760px) { .x-gallery--teaser { height: 380px; } }
 .x-gallery.is-dragging { cursor: grabbing; }
 .x-gallery__scene { position: absolute; inset: 0; transform-style: preserve-3d; }
 .x-card {
