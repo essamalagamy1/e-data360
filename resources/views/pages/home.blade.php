@@ -113,19 +113,24 @@
         </div>
     </section>
 
-    {{-- ============ LOGOS: two rows of client logos running opposite ways; hover pauses a row ============ --}}
+    {{-- ============ CLIENTS: three rows of the organisations we worked for (logo, or the name when we have no logo);
+         the middle row runs the other way, hover pauses a row ============ --}}
     <section class="x-logos" aria-labelledby="logos-title">
         <div class="x-wrap">
-            <h2 id="logos-title" class="x-logos__title">{{ __('site.logos.title') }}</h2>
+            <h2 id="logos-title" class="x-logos__title">{{ __('site.logos.title', ['n' => \App\Support\ClientList::stripCount()]) }}</h2>
         </div>
-        @foreach(\App\Support\ClientList::logoRows(app()->getLocale()) as $i => $row)
+        @foreach(\App\Support\ClientList::stripRows(app()->getLocale()) as $i => $row)
             <div class="x-logos__row {{ $i % 2 ? 'x-logos__row--back' : '' }}">
-                <ul class="x-logos__track">
+                <ul class="x-logos__track" style="--dur: {{ 34 + count($row) * 2.6 }}s">
                     @foreach([false, true] as $copy)
-                        @foreach($row as $logo)
-                            <li class="x-client" @if($copy) aria-hidden="true" @endif title="{{ $logo['name'] }}" style="--w: {{ $logo['w'] }}">
-                                <img src="{{ $logo['src'] }}" alt="{{ $copy ? '' : $logo['name'] }}" width="{{ $logo['w'] }}" height="{{ $logo['h'] }}" decoding="async" fetchpriority="low">
-                            </li>
+                        @foreach($row as $c)
+                            @if($c['src'])
+                                <li class="x-client" @if($copy) aria-hidden="true" @endif title="{{ $c['name'] }}" style="--w: {{ $c['w'] }}">
+                                    <img src="{{ $c['src'] }}" alt="{{ $copy ? '' : $c['name'] }}" width="{{ $c['w'] }}" height="{{ $c['h'] }}" decoding="async" fetchpriority="low">
+                                </li>
+                            @else
+                                <li class="x-client x-client--name" @if($copy) aria-hidden="true" @endif><span>{{ $c['name'] }}</span></li>
+                            @endif
                         @endforeach
                     @endforeach
                 </ul>
