@@ -10,13 +10,13 @@ namespace App\Support;
 class ClientList
 {
     public const ALL = [
-        ['وزارة التعليم', 'edu'], ['وزارة الصحة', 'health'], ['وزارة الدفاع', 'gov'], ['وزارة الحج والعمرة', 'gov'],
+        ['وزارة التعليم', 'edu'], ['وزارة الصحة', 'health'], ['وزارة الحج والعمرة', 'gov'],
         ['المياه الوطنية', 'energy'], ['الهلال الأحمر', 'health'], ['إدارة النفايات', 'energy'], ['وزارة الموارد البشرية', 'hr'],
         ['السعودية للطاقة', 'energy'], ['أرامكو السعودية', 'energy'], ['وزارة البيئة والمياه', 'energy'], ['بلدية العين', 'gov'],
         ['سلامة للتأمين', 'business'], ['أمانة الرياض', 'gov'], ['مدينة الملك سعود الطبية', 'health'], ['الغانم للمقاولات', 'realestate'],
         ['الهيئة الملكية للجبيل وينبع', 'gov'], ['جامعة الملك سعود', 'edu'], ['الهيئة العامة للإحصاء', 'gov'], ['وزارة الصناعة', 'industry'],
         ['تجمع تبوك الصحي', 'health'], ['جامعة المجمعة', 'edu'], ['نجوم العاصمة', 'retail'], ['السودة للتطوير', 'realestate'],
-        ['المدن الصحية بعسير', 'health'], ['سابك', 'industry'], ['منشآت', 'gov'], ['وزارة الداخلية', 'gov'],
+        ['المدن الصحية بعسير', 'health'], ['سابك', 'industry'], ['منشآت', 'gov'],
         ['مستشفى حريملاء', 'health'], ['معهد التنمية', 'edu'], ['جامعة الملك عبدالعزيز', 'edu'], ['المسجد الحرام', 'gov'],
         ['خزائن الدار', 'retail'], ['كلية الدراسات التطبيقية', 'edu'], ['تجمع جدة الصحي', 'health'], ['اسمنت ينبع', 'industry'],
         ['مركز وقاء', 'gov'], ['الشركة السعودية للكهرباء', 'energy'], ['تجمع الرياض الصحي', 'health'], ['ركان للتطوير', 'realestate'],
@@ -40,7 +40,7 @@ class ClientList
         ['شركة المياه الوطنية', 'National Water Company', 'nwc', 153], ['جامعة الملك عبدالعزيز', 'King Abdulaziz University', 'kau', 475],
         ['وزارة البيئة والمياه والزراعة', 'Ministry of Environment, Water and Agriculture', 'mewa', 457], ['تكافل الراجحي', 'Al Rajhi Takaful', 'rajhi', 448],
         ['أمانة منطقة الرياض', 'Riyadh Region Municipality', 'riyadh', 405], ['الهيئة العامة للإحصاء', 'General Authority for Statistics', 'gastat', 332],
-        ['سافولا', 'Savola', 'savola', 260], ['وزارة الداخلية', 'Ministry of Interior', 'moi', 82],
+        ['سافولا', 'Savola', 'savola', 260],
         ['وزارة المالية', 'Ministry of Finance', 'mof', 331], ['جامعة الملك سعود', 'King Saud University', 'ksu', 305],
         ['وزارة النقل والخدمات اللوجستية', 'Ministry of Transport and Logistic Services', 'mot', 493], ['سلامة للتأمين', 'Salama Insurance', 'salama', 433],
         ['الهيئة العامة للعناية بشؤون المسجد الحرام والمسجد النبوي', 'Authority for the Grand Mosque and the Prophet\'s Mosque', 'hgm', 210], ['منشآت', 'Monsha\'at', 'monshaat', 160],
@@ -50,9 +50,8 @@ class ClientList
         ['وزارة البلديات والإسكان', 'Ministry of Municipalities and Housing', 'momah', 413], ['نسك', 'Nusuk', 'nusuk', 266],
         ['هيئة الزكاة والضريبة والجمارك', 'Zakat, Tax and Customs Authority', 'zatca', 497], ['دورش القابضة', 'Dorsch Holding', 'dorsch', 563],
 
-        ['وزارة الدفاع', 'Ministry of Defense', 'mod', 108], ['وزارة الحج والعمرة', 'Ministry of Hajj and Umrah', 'haj', 364],
-        ['وزارة الصناعة والثروة المعدنية', 'Ministry of Industry and Mineral Resources', 'mim', 302], ['وزارة الحرس الوطني', 'Ministry of National Guard', 'mng', 112],
-        ['المديرية العامة للدفاع المدني', 'General Directorate of Civil Defense', 'cd', 126], ['وزارة الداخلية الإماراتية', 'UAE Ministry of Interior', 'uaemoi', 135],
+        ['وزارة الحج والعمرة', 'Ministry of Hajj and Umrah', 'haj', 364],
+        ['وزارة الصناعة والثروة المعدنية', 'Ministry of Industry and Mineral Resources', 'mim', 302],
         ['الهيئة الملكية للجبيل وينبع', 'Royal Commission for Jubail and Yanbu', 'rcjy', 395], ['المركز الوطني لإدارة النفايات', 'National Center for Waste Management', 'mwan', 378],
         ['المركز السعودي لكفاءة الطاقة', 'Saudi Energy Efficiency Center', 'seec', 250], ['مركز وقاء', 'Weqaa Center', 'weqaa', 240],
         ['المركز الوطني للتقويم والتميز المدرسي', 'National Center for School Evaluation and Excellence', 'tqeem', 147], ['صندوق النفقة', 'Alimony Fund', 'nafaqa', 271],
