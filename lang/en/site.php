@@ -60,6 +60,10 @@ return [
         'total' => 'Total',
     ],
 
+    'logos' => [
+        'title' => 'Teams from these organisations have worked with us',
+    ],
+
     'proof' => [
         'clients' => 'clients',
         'projects' => 'projects delivered',

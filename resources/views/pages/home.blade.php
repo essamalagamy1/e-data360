@@ -113,6 +113,26 @@
         </div>
     </section>
 
+    {{-- ============ LOGOS: two rows of client logos running opposite ways; hover pauses a row ============ --}}
+    <section class="x-logos" aria-labelledby="logos-title">
+        <div class="x-wrap">
+            <h2 id="logos-title" class="x-logos__title">{{ __('site.logos.title') }}</h2>
+        </div>
+        @foreach(\App\Support\ClientList::logoRows(app()->getLocale()) as $i => $row)
+            <div class="x-logos__row {{ $i % 2 ? 'x-logos__row--back' : '' }}">
+                <ul class="x-logos__track">
+                    @foreach([false, true] as $copy)
+                        @foreach($row as $logo)
+                            <li class="x-client" @if($copy) aria-hidden="true" @endif title="{{ $logo['name'] }}" style="--w: {{ $logo['w'] }}">
+                                <img src="{{ $logo['src'] }}" alt="{{ $copy ? '' : $logo['name'] }}" width="{{ $logo['w'] }}" height="{{ $logo['h'] }}" decoding="async" fetchpriority="low">
+                            </li>
+                        @endforeach
+                    @endforeach
+                </ul>
+            </div>
+        @endforeach
+    </section>
+
     {{-- ============ WORK: our own sample projects, in the 3D ring (same as «حلقة» on /portfolio) ============ --}}
     <section class="x-section x-work" aria-labelledby="work-title">
         <div class="x-wrap">
