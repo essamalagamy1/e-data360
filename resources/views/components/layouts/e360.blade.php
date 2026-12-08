@@ -100,5 +100,24 @@
     </script>
     {{-- Tawhub chat widget (added at the owner's request) --}}
     <script src="https://tawhub.com/embed/chat.js" data-widget="wgt_9fas5rs22x6lw9qgnpbfznouhh1tch4f" async></script>
+    <script>
+        // stack the Tawhub chat button right above our WhatsApp button (same corner), and keep both clear of the phone tab bar
+        (function () {
+            var fix = function (host) {
+                if (!host.shadowRoot || host.shadowRoot.getElementById('tw-stack')) return;
+                var side = document.documentElement.dir === 'rtl' ? 'right' : 'left', other = side === 'right' ? 'left' : 'right';
+                var st = document.createElement('style'); st.id = 'tw-stack';
+                st.textContent =
+                    '.tw-root{bottom:90px!important;' + side + ':22px!important;' + other + ':auto!important}' +
+                    '.tw-panel{bottom:150px!important;' + side + ':22px!important;' + other + ':auto!important;max-height:calc(100vh - 170px)!important}' +
+                    '@media (max-width:760px){' +
+                    '.tw-root{bottom:calc(142px + env(safe-area-inset-bottom))!important;' + side + ':14px!important}' +
+                    '.tw-panel{left:12px!important;right:12px!important;bottom:calc(200px + env(safe-area-inset-bottom))!important;max-height:calc(100vh - 220px)!important}}';
+                host.shadowRoot.appendChild(st);
+            };
+            var look = function () { var h = document.getElementById('tawhub-embed-host'); if (h) { fix(h); return true; } };
+            if (!look()) new MutationObserver(function (m, o) { if (look()) o.disconnect(); }).observe(document.body, { childList: true });
+        })();
+    </script>
 </body>
 </html>
