@@ -101,20 +101,25 @@
     {{-- Tawhub chat widget (added at the owner's request) --}}
     <script src="https://tawhub.com/embed/chat.js" data-widget="wgt_9fas5rs22x6lw9qgnpbfznouhh1tch4f" async></script>
     <script>
-        // white logo in the Tawhub chat; stack its button right above our WhatsApp button (same corner), and keep both clear of the phone tab bar
+        // our white logo, bigger, in the Tawhub chat; stack its button right above our WhatsApp button (same corner), and keep both clear of the phone tab bar
         (function () {
             var fix = function (host) {
                 if (!host.shadowRoot || host.shadowRoot.getElementById('tw-stack')) return;
                 var side = document.documentElement.dir === 'rtl' ? 'right' : 'left', other = side === 'right' ? 'left' : 'right';
                 var st = document.createElement('style'); st.id = 'tw-stack';
                 st.textContent =
-                    '.tw-launcher img,.tw-avatar img{filter:brightness(0) invert(1)}' +
+                    '.tw-launcher img{width:30px!important;height:30px!important;border-radius:0!important;object-fit:contain!important}' +
+                    '.tw-avatar img{width:24px!important;height:24px!important;object-fit:contain!important}' +
                     '.tw-root{bottom:90px!important;' + side + ':22px!important;' + other + ':auto!important}' +
                     '.tw-panel{bottom:150px!important;' + side + ':22px!important;' + other + ':auto!important;max-height:calc(100vh - 170px)!important}' +
                     '@media (max-width:760px){' +
                     '.tw-root{bottom:calc(142px + env(safe-area-inset-bottom))!important;' + side + ':14px!important}' +
                     '.tw-panel{left:12px!important;right:12px!important;bottom:calc(200px + env(safe-area-inset-bottom))!important;max-height:calc(100vh - 220px)!important}}';
                 host.shadowRoot.appendChild(st);
+                // our own sharp white mark instead of the small 32px picture from Tawhub
+                var mark = '/brand/icons/chat-mark-white.png';
+                var swap = function () { host.shadowRoot.querySelectorAll('.tw-launcher img, .tw-avatar img').forEach(function (i) { if (i.getAttribute('src') !== mark) i.src = mark; }); };
+                swap(); new MutationObserver(swap).observe(host.shadowRoot, { childList: true, subtree: true });
             };
             var look = function () { var h = document.getElementById('tawhub-embed-host'); if (h) { fix(h); return true; } };
             if (!look()) new MutationObserver(function (m, o) { if (look()) o.disconnect(); }).observe(document.body, { childList: true });
