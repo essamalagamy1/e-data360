@@ -98,5 +98,7 @@
             setTimeout(function () { (window.requestIdleCallback || function (f) { f(); })(go); }, 1500);
         });
     </script>
+    {{-- Tawhub chat widget (added at the owner's request) --}}
+    <script src="https://tawhub.com/embed/chat.js" data-widget="wgt_9fas5rs22x6lw9qgnpbfznouhh1tch4f" async></script>
 </body>
 </html>
