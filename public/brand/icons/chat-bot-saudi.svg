@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <pattern id="shm" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="8" height="8" fill="#fff"/>
+      <path d="M0 4h8M4 0v8" stroke="#D7263D" stroke-width="2"/>
+    </pattern>
+    <linearGradient id="face" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#D6E4F0"/></linearGradient>
+    <linearGradient id="visor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0C3358"/><stop offset="1" stop-color="#061A2E"/></linearGradient>
+  </defs>
+  <!-- thobe shoulders and collar -->
+  <path d="M22 99C24 84 36 77 50 77S76 84 78 99Z" fill="#F4F8FB"/>
+  <path d="M46 78L50 86L54 78" fill="none" stroke="#B9CCDD" stroke-width="2" stroke-linejoin="round"/>
+  <!-- shemagh over the head, tails on the shoulders -->
+  <path d="M50 7C28 7 16 22 15.5 42L11 90C20 95 29 92 32 84L33.5 47C35 35 41.5 30 50 30S65 35 66.5 47L68 84C71 92 80 95 89 90L84.5 42C84 22 72 7 50 7Z" fill="url(#shm)" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/>
+  <!-- agal -->
+  <path d="M20 29C33 18.5 67 18.5 80 29" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round"/>
+  <path d="M20 29C33 18.5 67 18.5 80 29" fill="none" stroke="#10161F" stroke-width="6" stroke-linecap="round"/>
+  <path d="M21.5 35.5C34 26 66 26 78.5 35.5" fill="none" stroke="#fff" stroke-width="8.5" stroke-linecap="round"/>
+  <path d="M21.5 35.5C34 26 66 26 78.5 35.5" fill="none" stroke="#10161F" stroke-width="5" stroke-linecap="round"/>
+  <!-- robot face -->
+  <rect x="32.5" y="37" width="35" height="38" rx="12" fill="url(#face)" stroke="#fff" stroke-width="1.5"/>
+  <rect x="36" y="44" width="28" height="15" rx="7.5" fill="url(#visor)"/>
+  <circle cx="43.5" cy="51.5" r="3.4" fill="#5EE6F5"/>
+  <circle cx="56.5" cy="51.5" r="3.4" fill="#5EE6F5"/>
+  <circle cx="44.6" cy="50.4" r="1" fill="#fff"/>
+  <circle cx="57.6" cy="50.4" r="1" fill="#fff"/>
+  <path d="M43.5 65Q50 70 56.5 65" fill="none" stroke="#0C3358" stroke-width="2.8" stroke-linecap="round"/>
+  <rect x="29.5" y="50" width="4.5" height="12" rx="2.2" fill="#5EE6F5"/>
+  <rect x="66" y="50" width="4.5" height="12" rx="2.2" fill="#5EE6F5"/>
+</svg>
