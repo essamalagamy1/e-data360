@@ -101,13 +101,14 @@
     {{-- Tawhub chat widget (added at the owner's request) --}}
     <script src="https://tawhub.com/embed/chat.js" data-widget="wgt_9fas5rs22x6lw9qgnpbfznouhh1tch4f" async></script>
     <script>
-        // stack the Tawhub chat button right above our WhatsApp button (same corner), and keep both clear of the phone tab bar
+        // white logo in the Tawhub chat; stack its button right above our WhatsApp button (same corner), and keep both clear of the phone tab bar
         (function () {
             var fix = function (host) {
                 if (!host.shadowRoot || host.shadowRoot.getElementById('tw-stack')) return;
                 var side = document.documentElement.dir === 'rtl' ? 'right' : 'left', other = side === 'right' ? 'left' : 'right';
                 var st = document.createElement('style'); st.id = 'tw-stack';
                 st.textContent =
+                    '.tw-launcher img,.tw-avatar img{filter:brightness(0) invert(1)}' +
                     '.tw-root{bottom:90px!important;' + side + ':22px!important;' + other + ':auto!important}' +
                     '.tw-panel{bottom:150px!important;' + side + ':22px!important;' + other + ':auto!important;max-height:calc(100vh - 170px)!important}' +
                     '@media (max-width:760px){' +
