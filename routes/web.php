@@ -2,7 +2,6 @@
 
 use App\Http\Controllers\AgentDiscoveryController;
 use App\Http\Controllers\ArticleController;
-use App\Http\Controllers\ContactController;
 use App\Http\Controllers\DesignRequestController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\JobApplicationController;
@@ -32,7 +31,7 @@ Route::get('/projects/{project:slug}', [ProjectController::class, 'show'])->name
 Route::get('/request-a-design', [DesignRequestController::class, 'create'])->name('request-design.create');
 Route::post('/request-a-design', [DesignRequestController::class, 'store'])->name('request-design.store');
 Route::get('/contact-us', [PageController::class, 'contact'])->name('contact');
-Route::post('/contact-us', [ContactController::class, 'store'])->name('contact.store');
+// The contact message form is closed (bot messages); visitors use the design request or WhatsApp instead.
 Route::get('/privacy-policy', [PageController::class, 'privacy'])->name('privacy');
 Route::get('/terms-conditions', [PageController::class, 'terms'])->name('terms');
 Route::get('/testimonials', [TestimonialController::class, 'index'])->name('testimonials.index');

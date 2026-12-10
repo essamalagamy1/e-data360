@@ -49,15 +49,13 @@
             @endif
         </div>
 
-        <form class="x-form x-contact__form" method="POST" action="{{ route('contact.store') }}">
-            @csrf
-            <h2>{{ __($t.'form_title') }}</h2>
-            <x-e360.flash />
-            <x-e360.field name="name" :label="__($t.'name')" required />
-            <x-e360.field name="email" type="email" :label="__($t.'email_f')" required />
-            <x-e360.field name="message" :label="__($t.'message')" :placeholder="__($t.'message_ph')" rows="5" required />
-            <button class="x-btn x-btn--solid x-btn--lg x-form__send" type="submit">{{ __($t.'send') }}</button>
-        </form>
+        {{-- The message form is closed (bots kept filling it). People who want work done go to the design request instead. --}}
+        <div class="x-form x-contact__form x-contact__go">
+            <h2>{{ __($t.'go_title') }}</h2>
+            <p>{{ __($t.'go_text') }}</p>
+            <a class="x-btn x-btn--solid x-btn--lg x-form__send" href="{{ route('request-design.create') }}">{{ __('site.nav.cta') }}</a>
+        </div>
+
     </section>
 
 </x-layouts.e360>

@@ -258,6 +258,8 @@ return [
             'where' => 'Where we are',
             'where_hint' => 'We work online across the Gulf',
             'follow' => 'Follow us',
+            'go_title' => 'Have work in mind?',
+            'go_text' => 'Tell us the details in the design request, and we will get back to you to set up an online meeting.',
             'form_title' => 'Or write to us here',
             'name' => 'Your name',
             'email_f' => 'Your email',
