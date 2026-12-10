@@ -358,6 +358,10 @@ return [
         'rights' => 'All rights reserved',
         'privacy' => 'Privacy policy',
         'terms' => 'Terms and conditions',
+        'cert_title' => 'Freelance Certificate',
+        'cert_by' => 'Ministry of Human Resources and Social Development',
+        'cert_ok' => 'Verified',
+        'cert_no' => 'Certificate no.',
         'careers' => 'Careers',
     ],
 ];

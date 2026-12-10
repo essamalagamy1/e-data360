@@ -16,6 +16,16 @@
                     @endforeach
                 </div>
             @endif
+            {{-- Freelance certificate (Ministry of Human Resources), carried over from the old site --}}
+            <div class="x-cert">
+                <span class="x-cert__logo"><img src="/brand/freelance-logo.png" alt="{{ __('site.footer.cert_title') }}" width="92" height="40" loading="lazy" decoding="async"></span>
+                <span class="x-cert__txt">
+                    <b>{{ __('site.footer.cert_title') }}</b>
+                    <small>{{ __('site.footer.cert_by') }}</small>
+                    <small class="x-cert__no"><span>{{ __('site.footer.cert_no') }}</span> <bdi dir="ltr">FL-9832*****</bdi></small>
+                </span>
+                <span class="x-cert__ok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.4 1.8 3-.2.9 2.9 2.5 1.7-1 2.8 1 2.8-2.5 1.7-.9 2.9-3-.2L12 22l-2.4-1.8-3 .2-.9-2.9L3.2 15.8l1-2.8-1-2.8 2.5-1.7.9-2.9 3 .2z"/><path class="x-cert__tick" d="M8 12.2l2.7 2.6L16.2 9.5"/></svg>{{ __('site.footer.cert_ok') }}</span>
+            </div>
         </div>
         <nav class="x-footer__col" aria-label="{{ __('site.footer.links') }}">
             <h2>{{ __('site.footer.links') }}</h2>
