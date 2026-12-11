@@ -35,6 +35,20 @@
             gtag('config', '{{ $analyticsSettings->ga_measurement_id }}');
             window.e360Later = window.e360Later || [];
             e360Later.push('https://www.googletagmanager.com/gtag/js?id={{ $analyticsSettings->ga_measurement_id }}');
+
+            // leads for Google Analytics (and Google Ads, once its conversions import them):
+            // every WhatsApp button click, and a «اطلب تصميمك» request that was really sent
+            document.addEventListener('click', function (e) {
+                var a = e.target.closest && e.target.closest('a[href*="wa.me/"], a[href*="api.whatsapp.com/"]');
+                if (!a) return;
+                gtag('event', 'whatsapp_click', {
+                    link_location: a.classList.contains('x-wa') ? 'floating_button' : (document.body.dataset.page || 'page'),
+                    transport_type: 'beacon'
+                });
+            }, true);
+            @if(session('lead_sent'))
+                gtag('event', 'generate_lead', { form_name: '{{ session('lead_sent') }}' });
+            @endif
         </script>
     @endif
 

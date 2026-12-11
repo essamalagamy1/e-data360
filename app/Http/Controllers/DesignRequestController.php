@@ -28,7 +28,8 @@ class DesignRequestController extends Controller
 
         \App\Events\DesignRequestSubmitted::dispatch($designRequest);
 
-        return redirect()->back()->with('success', app()->getLocale() === 'ar'
+        // lead_sent lets the layout count this as a lead (Google Analytics / Google Ads), once
+        return redirect()->back()->with('lead_sent', 'request_design')->with('success', app()->getLocale() === 'ar'
             ? 'وصل طلبك! بنتواصل معك ونرتّب اجتماع أونلاين نفهم فيه بياناتك.'
             : 'Your request has been submitted successfully!');
     }
