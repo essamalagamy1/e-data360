@@ -7,40 +7,55 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\JobApplicationController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\ProjectController;
+use App\Http\Controllers\SeoPageController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\TestimonialController;
 use App\Services\GoogleReviewsService;
 use Illuminate\Support\Facades\Route;
 
-// Site language switch (Arabic / English); the choice is kept in the session
+// Old language button / old shared links: send the visitor to the same page in the chosen language.
+// (The language now lives in the address: Arabic at the root, English under /en.)
 Route::get('/lang/{locale}', function (string $locale) {
-    if (in_array($locale, \App\Http\Middleware\SetLocale::SUPPORTED, true)) {
-        session(['locale' => $locale]);
+    $back = parse_url((string) url()->previous(), PHP_URL_PATH) ?: '/';
+    $ar = \App\Support\Locale::toAr($back);
+    if (! \App\Support\Locale::localizable($ar)) {
+        $ar = '/';
     }
-    return redirect()->back(fallback: route('home'));
+
+    return redirect($locale === 'en' ? \App\Support\Locale::toEn($ar) : $ar);
 })->name('lang.switch');
 
-// Public Website Routes
-Route::get('/', [HomeController::class, 'index'])->name('home');
-Route::get('/about-us', [PageController::class, 'about'])->name('about');
-Route::get('/services', [PageController::class, 'services'])->name('services');
-Route::get('/portfolio', [ProjectController::class, 'index'])->name('portfolio');
-Route::get('/careers', [JobApplicationController::class, 'create'])->name('careers.create');
-Route::post('/careers', [JobApplicationController::class, 'store'])->name('careers.store');
-Route::get('/projects/{project:slug}', [ProjectController::class, 'show'])->name('projects.show');
-Route::get('/request-a-design', [DesignRequestController::class, 'create'])->name('request-design.create');
-Route::post('/request-a-design', [DesignRequestController::class, 'store'])->name('request-design.store');
-Route::get('/contact-us', [PageController::class, 'contact'])->name('contact');
-// The contact message form is closed (bot messages); visitors use the design request or WhatsApp instead.
-Route::get('/privacy-policy', [PageController::class, 'privacy'])->name('privacy');
-Route::get('/terms-conditions', [PageController::class, 'terms'])->name('terms');
-Route::get('/testimonials', [TestimonialController::class, 'index'])->name('testimonials.index');
-Route::get('/add-testimonial', [TestimonialController::class, 'create'])->name('testimonial.create');
-Route::post('/add-testimonial', [TestimonialController::class, 'store'])->name('testimonial.store');
+// Public pages: registered twice, under /en (route names "en.…") and at the root in Arabic.
+// The Arabic set comes last so route('services') builds the Arabic address; SetLocale adds /en on English pages.
+$site = function () {
+    Route::get('/', [HomeController::class, 'index'])->name('home');
+    Route::get('/about-us', [PageController::class, 'about'])->name('about');
+    Route::get('/services', [PageController::class, 'services'])->name('services');
+    Route::get('/services/{page}', [SeoPageController::class, 'service'])->name('services.show');
+    Route::get('/sectors/{sector}', [SeoPageController::class, 'sector'])->name('sectors.show');
+    Route::get('/portfolio', [ProjectController::class, 'index'])->name('portfolio');
+    Route::get('/careers', [JobApplicationController::class, 'create'])->name('careers.create');
+    Route::post('/careers', [JobApplicationController::class, 'store'])->name('careers.store');
+    Route::get('/projects/{project:slug}', [ProjectController::class, 'show'])->name('projects.show');
+    Route::get('/request-a-design', [DesignRequestController::class, 'create'])->name('request-design.create');
+    Route::post('/request-a-design', [DesignRequestController::class, 'store'])->name('request-design.store');
+    Route::get('/contact-us', [PageController::class, 'contact'])->name('contact');
+    // The contact message form is closed (bot messages); visitors use the design request or WhatsApp instead.
+    Route::get('/privacy-policy', [PageController::class, 'privacy'])->name('privacy');
+    Route::get('/terms-conditions', [PageController::class, 'terms'])->name('terms');
+    Route::get('/testimonials', [TestimonialController::class, 'index'])->name('testimonials.index');
+    Route::get('/add-testimonial', [TestimonialController::class, 'create'])->name('testimonial.create');
+    Route::post('/add-testimonial', [TestimonialController::class, 'store'])->name('testimonial.store');
 
-// Articles/Blog Routes
-Route::get('/articles', [ArticleController::class, 'index'])->name('articles');
-Route::get('/articles/{article:slug}', [ArticleController::class, 'show'])->name('articles.show');
+    // Articles/Blog. Articles whose address was renamed (readable English slugs) move there for good.
+    Route::get('/articles', [ArticleController::class, 'index'])->name('articles');
+    Route::get('/articles/{old}', function (string $old) {
+        return redirect()->route('articles.show', config('seo.article_redirects')[$old], 301);
+    })->whereIn('old', array_keys(config('seo.article_redirects')));
+    Route::get('/articles/{article:slug}', [ArticleController::class, 'show'])->name('articles.show');
+};
+Route::prefix('en')->name('en.')->group($site);
+$site();
 
 // Google Reviews Sync Route
 Route::get('/sync-google-reviews', function (GoogleReviewsService $service) {
@@ -85,23 +100,23 @@ Route::get('/robots.txt', function () {
     $content .= "Allow: /\n";
     $content .= "Disallow: /admin\n";
     $content .= "Disallow: /filament\n";
-    $content .= "Content-Signal: ai-train=no, search=yes, ai-input=no\n\n";
+    $content .= "Content-Signal: ai-train=no, search=yes, ai-input=yes\n\n";
 
     $content .= "User-agent: GPTBot\n";
     $content .= "Allow: /\n";
-    $content .= "Content-Signal: ai-train=no, search=yes, ai-input=no\n\n";
+    $content .= "Content-Signal: ai-train=no, search=yes, ai-input=yes\n\n";
 
     $content .= "User-agent: ClaudeBot\n";
     $content .= "Allow: /\n";
-    $content .= "Content-Signal: ai-train=no, search=yes, ai-input=no\n\n";
+    $content .= "Content-Signal: ai-train=no, search=yes, ai-input=yes\n\n";
 
     $content .= "User-agent: PerplexityBot\n";
     $content .= "Allow: /\n";
-    $content .= "Content-Signal: ai-train=no, search=yes, ai-input=no\n\n";
+    $content .= "Content-Signal: ai-train=no, search=yes, ai-input=yes\n\n";
 
     $content .= "User-agent: Applebot-Extended\n";
     $content .= "Allow: /\n";
-    $content .= "Content-Signal: ai-train=no, search=yes, ai-input=no\n\n";
+    $content .= "Content-Signal: ai-train=no, search=yes, ai-input=yes\n\n";
 
     $content .= "Sitemap: {$siteUrl}/sitemap.xml\n";
     $content .= "Sitemap: {$siteUrl}/sitemap-services.xml\n";
@@ -112,6 +127,6 @@ Route::get('/robots.txt', function () {
 
     return response($content, 200, [
         'Content-Type' => 'text/plain; charset=utf-8',
-        'Content-Signal' => 'ai-train=no, search=yes, ai-input=no',
+        'Content-Signal' => 'ai-train=no, search=yes, ai-input=yes',
     ]);
 })->name('robots');

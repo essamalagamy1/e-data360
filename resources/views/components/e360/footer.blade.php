@@ -43,6 +43,11 @@
             <span>{{ $companySettings->location_text ?? '' }}</span>
         </div>
     </div>
+    {{-- every service and sector page, one click from anywhere (also how Google finds them) --}}
+    <div class="x-wrap x-footer__tags">
+        <p><b>{{ __('seo.ui.services') }}:</b> @foreach(__('seo.services') as $k => $o)<a href="{{ route('services.show', $k) }}">{{ $o['name'] }}</a>@endforeach</p>
+        <p><b>{{ __('seo.ui.sectors') }}:</b> @foreach(__('seo.sectors') as $k => $o)<a href="{{ route('sectors.show', $k) }}">{{ $o['name'] }}</a>@endforeach</p>
+    </div>
     <div class="x-wrap x-footer__base">
         <span>© {{ date('Y') }} E-Data 360. {{ __('site.footer.rights') }}</span>
         <span class="x-footer__legal">

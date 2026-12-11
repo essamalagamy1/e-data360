@@ -2,376 +2,235 @@
 
 namespace App\Services;
 
-use App\Models\CompanySetting;
-use App\Models\Service;
-use App\Models\Testimonial;
-use App\Models\Project;
 use App\Models\Article;
+use App\Models\CompanySetting;
+use App\Models\Project;
 use App\Models\SeoSetting;
-use Illuminate\Support\Facades\URL;
+use App\Models\SocialLink;
+use App\Support\Locale;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
+/**
+ * What a page tells search engines: title, description, share picture, language twins, and the
+ * Schema.org graph. Text comes from lang/{ar,en}/seo.php; an Arabic page's title/description edited
+ * in the admin (seo_settings) wins over the file.
+ *
+ * Rules kept here on purpose: no prices, no delivery-time promises, no invented addresses or branches.
+ */
 class SeoService
 {
+    public const BRAND = 'E-Data 360';
+
+    /** route name → seo_settings.page used by the admin */
+    private const DB_PAGE = [
+        'request-design.create' => 'request_design',
+        'testimonials.index' => 'testimonials',
+        'careers.create' => 'careers',
+    ];
+
     /**
-     * Get dynamic SEO meta data for any page
+     * @param  mixed  $source  null, a SeoSetting, a Project, an Article, or an array
+     *                         [title, description, image, type, crumbs, schema, robots]
      */
-    public function getPageSeo(string $page = 'home', array $overrides = []): array
+    public function meta(string $page, mixed $source = null): array
     {
-        $company = CompanySetting::first();
-        $appName = $company?->company_name ?: config('app.name', 'E-DATA360');
-        $primaryCity = $company?->city_primary ?: 'الرياض';
-        $secondaryCity = $company?->city_secondary ?: 'جدة';
+        $locale = app()->getLocale();
+        $root = rtrim(config('app.url', url('/')), '/');
+        $alt = Locale::alternates();
+        $hasEn = Locale::hasEnglish();
 
-        // Extract active service titles dynamically
-        $activeServices = class_exists(Service::class)
-            ? Service::where('is_active', true)->orderBy('order')->pluck('title')->toArray()
-            : [];
-        $servicesText = !empty($activeServices) ? implode('، ', $activeServices) : 'لوحات تحكم Excel، تقارير Power BI، تحليل أداء الأعمال';
-
-        $pageTitles = [
-            'home' => "{$appName} | تحليل البيانات ولوحات تحكم Excel و Power BI في السعودية",
-            'services' => "خدماتنا الذكية | لوحات تحكم تفاعلية وحلول بيانات متكاملة - {$appName}",
-            'portfolio' => "معرض النماذج والمشاريع | نماذج لوحات تحكم تفاعلية - {$appName}",
-            'about' => "من نحن | شريكك الاستراتيجي لتحويل البيانات إلى قرارات - {$appName}",
-            'contact' => "تواصل معنا | احصل على استشارة ولوحة تحكم مخصصة - {$appName}",
-            'testimonials' => "آراء وتجارب عملائنا في المملكة العربية السعودية - {$appName}",
-            'careers' => "انضم إلى فريق خبراء البيانات والتحليلات - {$appName}",
-            'articles' => "المدونة المعرفية | مقالات تحليل البيانات وذكاء الأعمال - {$appName}",
-            'request-design.create' => "طلب تصميم لوحة تحكم مخصصة | استلم مشروعك في 3-5 أيام - {$appName}",
-            'privacy' => "سياسة الخصوصية وحماية البيانات - {$appName}",
-            'terms' => "الشروط والأحكام والضمان - {$appName}",
-        ];
-
-        $pageDescriptions = [
-            'home' => "شركة {$appName} الرائدة في المملكة العربية السعودية ({$primaryCity} و {$secondaryCity}) لتحويل بيانات منشأتك إلى لوحات تحكم تفاعلية (Excel & Power BI) وقرارات دقيقة تدعم نمو أعمالك ومستهدفات رؤية 2030.",
-            'services' => "نقدم في {$appName} حلولاً وخدمات احترافية متكاملة تشمل ({$servicesText}) للشركات والمؤسسات في {$primaryCity} وكافة مناطق المملكة بتسليم سريع وضمان كامل.",
-            'portfolio' => "استعرض أحدث نماذج لوحات التحكم التفاعلية وتقارير مؤشرات الأداء (KPIs) المصممة بواسطة خبراء {$appName} للشركات في السوق السعودي.",
-            'about' => "تعرف على شركة {$appName} ورؤيتنا في تمكين قطاع الأعمال السعودي بأحدث أدوات ذكاء الأعمال والتحليلات المتقدمة ودعم اتخاذ القرار.",
-            'contact' => "تواصل مباشرة مع مستشاري {$appName} في {$primaryCity} أو عبر الواتساب للحصول على عرض سعر فوري وتصميم لوحة تحكم تناسب متطلباتك.",
-            'testimonials' => "اطلع على تقييمات وتجارب شركاء النجاح مع {$appName} في تصميم الداشبوردات وإدارة وتحليل أداء المنشآت بالسعودية.",
-            'articles' => "دليلك الشامل ومقالات متخصصة في هندسة لوحات التحكم، معادلات Excel المتقدمة، نماذج DAX في Power BI، وحوكمة البيانات بالسعودية.",
-        ];
-
-        $defaultTitle = $pageTitles[$page] ?? "{$appName} | خدمات وحلول تحليل البيانات في {$primaryCity}";
-        $defaultDesc = $pageDescriptions[$page] ?? ($company?->about_short ?: "شريكك الموثوق في المملكة العربية السعودية لتحويل البيانات إلى لوحات تحكم تفاعلية وقرارات ذكية.");
-
-        $keywords = [
-            $appName,
-            "إي داتا 360",
-            "تحليل البيانات السعودية",
-            "لوحات تحكم Excel {$primaryCity}",
-            "تقارير Power BI {$secondaryCity}",
-            "مؤشرات الأداء الرئيسية KPI",
-            "ذكاء الأعمال BI السعودية",
-            "داشبورد تفاعلي",
-            "تحليل أداء الشركات السعودية",
-            "رؤية السعودية 2030 بيانات",
-        ];
-        if (!empty($activeServices)) {
-            $keywords = array_merge($keywords, $activeServices);
+        $copy = trans('seo.pages.'.$page);
+        $copy = is_array($copy) ? $copy : [];
+        $row = null;
+        if ($locale === 'ar') {
+            $row = $source instanceof SeoSetting ? $source : SeoSetting::forPage(self::DB_PAGE[$page] ?? $page);
         }
 
-        // Check if DB custom SEO settings exist for this page
-        $seoSetting = class_exists(SeoSetting::class) ? SeoSetting::forPage($page) : null;
-
-        $defaults = [
-            'meta_title' => $seoSetting?->meta_title ?: $defaultTitle,
-            'meta_description' => $seoSetting?->meta_description ?: $defaultDesc,
-            'meta_keywords' => $seoSetting?->meta_keywords ?: implode(', ', $keywords),
-            'og_title' => $seoSetting?->og_title ?: $defaultTitle,
-            'og_description' => $seoSetting?->og_description ?: $defaultDesc,
-            'og_type' => $seoSetting?->og_type ?: 'website',
-            'og_image' => $seoSetting?->og_image 
-                ? asset('storage/' . $seoSetting->og_image) 
-                : ($company?->logo_path ? asset('storage/' . $company->logo_path) : asset('images/og-default.jpg')),
-            'twitter_card' => $seoSetting?->twitter_card ?: 'summary_large_image',
-            'twitter_site' => $seoSetting?->twitter_site ?: '@edata360',
-            'twitter_creator' => $seoSetting?->twitter_creator ?: '@edata360',
-            'canonical_url' => $seoSetting?->canonical_url ?: URL::current(),
-            'robots' => $seoSetting?->robots ?: 'index,follow,max-image-preview:large',
-            'structured_data' => $seoSetting?->structured_data,
-            'ga4_measurement_id' => $seoSetting?->ga4_measurement_id ?: 'G-TN8PE7Q0VP',
-            'gsc_verification_code' => $seoSetting?->gsc_verification_code,
-            'gtm_container_id' => $seoSetting?->gtm_container_id,
+        $m = [
+            'title' => $row?->meta_title ?: ($copy['t'] ?? self::BRAND.' | '.__('site.brand_tag')),
+            'description' => $row?->meta_description ?: ($copy['d'] ?? trans('seo.pages.home.d')),
+            'image' => $row?->og_image ? Storage::url($row->og_image) : "/brand/og/og-{$locale}.jpg",
+            'image_alt' => self::BRAND,
+            'type' => 'website',
+            'robots' => 'index,follow,max-image-preview:large',
+            'crumbs' => null,
+            'schema' => [],
+            'gsc' => null,
         ];
 
-        return array_merge($defaults, $overrides);
-    }
-
-    /**
-     * Generate Comprehensive Schema.org JSON-LD Graph for the Saudi market
-     */
-    public function getDynamicSchema(string $page = 'home', array $extraData = []): array
-    {
-        $company = CompanySetting::first();
-        $appName = $company?->company_name ?: config('app.name', 'E-DATA360');
-        $siteUrl = rtrim(config('app.url', url('/')), '/');
-        $businessType = $company?->business_type ?: 'ProfessionalService';
-
-        // 1. Dynamic Services OfferCatalog
-        $servicesCatalog = [];
-        $faqItems = [];
-
-        if (class_exists(Service::class)) {
-            $services = Service::where('is_active', true)->with('features')->orderBy('order')->get();
-            foreach ($services as $service) {
-                $serviceUrl = route('services') . '#' . ($service->slug ?: $service->id);
-                $servicesCatalog[] = [
-                    // No prices on the site or in its structured data (owner's decision, 2026-12-03).
-                    '@type' => 'Offer',
-                    'availability' => 'https://schema.org/InStock',
-                    'url' => $serviceUrl,
-                    'itemOffered' => [
-                        '@type' => 'Service',
-                        'name' => $service->title,
-                        'description' => strip_tags($service->short_description ?: $service->description ?: ''),
-                        'provider' => [
-                            '@type' => $businessType,
-                            'name' => $appName,
-                        ],
-                        'serviceType' => 'Data Analytics & Business Intelligence',
-                        'areaServed' => [
-                            ['@type' => 'Country', 'name' => 'Saudi Arabia'],
-                            ['@type' => 'City', 'name' => 'الرياض'],
-                            ['@type' => 'City', 'name' => 'جدة'],
-                            ['@type' => 'City', 'name' => 'الدمام'],
-                            ['@type' => 'City', 'name' => 'الخبر'],
-                        ],
-                    ],
-                ];
-
-                // Build rich Q&A from service features for rich snippets
-                if ($service->features && $service->features->count() > 0) {
-                    $featuresList = $service->features->pluck('feature_text')->implode('، ');
-                    $faqItems[] = [
-                        '@type' => 'Question',
-                        'name' => "ما هي مميزات خدمة {$service->title} من {$appName}؟",
-                        'acceptedAnswer' => [
-                            '@type' => 'Answer',
-                            'text' => "تشمل خدمة {$service->title}: {$featuresList}. وتتيح لك متابعة الأداء بدقة وسرعة اتخاذ القرارات.",
-                        ],
-                    ];
+        if ($source instanceof Project) {
+            $m['title'] = Str::limit(trim($source->title), 70, '…').' | '.trans('seo.project_suffix');
+            $m['description'] = $this->plain($source->short_description ?: $source->description, 158);
+            $m['image'] = $source->main_image ? Storage::url($source->main_image) : $m['image'];
+            $m['image_alt'] = trim($source->title);
+            $m['crumbs'] = [[trans('seo.ui.home'), route('home')], [__('site.nav.work'), route('portfolio')], [trim($source->title), url()->current()]];
+            $m['schema'][] = [
+                '@type' => 'CreativeWork',
+                '@id' => $alt['ar'].'#work',
+                'name' => trim($source->title),
+                'description' => $m['description'],
+                'image' => $this->abs($m['image'], $root),
+                'url' => $alt['ar'],
+                'inLanguage' => 'ar',
+                'creator' => ['@id' => $root.'/#organization'],
+                'dateModified' => $source->updated_at?->toAtomString(),
+            ];
+        } elseif ($source instanceof Article) {
+            $head = $source->meta_title ?: $source->title;
+            $m['title'] = Str::limit($head, 75, '…').(mb_strlen($head) < 45 ? ' | '.trans('seo.article_suffix') : '');
+            $m['description'] = $this->plain($source->meta_description ?: $source->excerpt ?: $source->content, 158);
+            $m['image'] = $source->featured_image ? Storage::url($source->featured_image) : $m['image'];
+            $m['image_alt'] = $source->title;
+            $m['type'] = 'article';
+            $m['crumbs'] = [[trans('seo.ui.home'), route('home')], [__('site.nav.blog'), route('articles')], [$source->title, url()->current()]];
+            $m['schema'][] = [
+                '@type' => 'BlogPosting',
+                '@id' => $alt['ar'].'#article',
+                'headline' => Str::limit($source->title, 110, ''),
+                'description' => $m['description'],
+                'image' => $this->abs($m['image'], $root),
+                'url' => $alt['ar'],
+                'mainEntityOfPage' => $alt['ar'],
+                'inLanguage' => 'ar',
+                'datePublished' => $source->published_at?->toAtomString(),
+                'dateModified' => ($source->updated_at ?? $source->published_at)?->toAtomString(),
+                'author' => ['@type' => 'Organization', 'name' => self::BRAND, 'url' => $root],
+                'publisher' => ['@id' => $root.'/#organization'],
+            ];
+        } elseif (is_array($source)) {
+            foreach (['title', 'description', 'type', 'crumbs', 'robots'] as $k) {
+                if (! empty($source[$k])) {
+                    $m[$k] = $source[$k];
                 }
             }
-        }
-
-        // Add standard Saudi market FAQs for rich results
-        $faqItems[] = [
-            '@type' => 'Question',
-            'name' => "كم يستغرق تصميم وتسليم لوحة تحكم Excel أو Power BI في {$appName}؟",
-            'acceptedAnswer' => [
-                '@type' => 'Answer',
-                'text' => "يتم تسليم لوحات التحكم الاحترافية في غضون 3 إلى 5 أيام عمل، مع تقديم جلسة تدريب وضمان كامل للدعم والتعديلات.",
-            ],
-        ];
-        $faqItems[] = [
-            '@type' => 'Question',
-            'name' => "هل تدعم خدمات E-DATA360 الشركات في كافة مناطق المملكة العربية السعودية؟",
-            'acceptedAnswer' => [
-                '@type' => 'Answer',
-                'text' => "نعم، نقدم خدمات تحليل البيانات وتصميم لوحات التحكم للشركات والمؤسسات والجهات الحكومية في الرياض، جدة، الدمام، وكافة مناطق المملكة العربية السعودية.",
-            ],
-        ];
-
-        // 2. Aggregate Rating from Testimonials
-        $ratingData = null;
-        if (class_exists(Testimonial::class)) {
-            $count = Testimonial::where('is_active', true)->count();
-            $avg = Testimonial::where('is_active', true)->avg('rating') ?: 5.0;
-            if ($count > 0) {
-                $ratingData = [
-                    '@type' => 'AggregateRating',
-                    'ratingValue' => (string) round($avg, 1),
-                    'bestRating' => '5',
-                    'worstRating' => '1',
-                    'ratingCount' => (string) $count,
-                    'reviewCount' => (string) $count,
-                ];
+            if (! empty($source['image'])) {
+                $m['image'] = $source['image'];
             }
+            $m['schema'] = array_merge($m['schema'], $source['schema'] ?? []);
         }
 
-        // 3. Dual Branches / Departments (الرياض HQ + جدة)
-        $departments = [];
-        if ($company?->city_primary || $company?->location_text) {
-            $departments[] = array_filter([
-                '@type' => [$businessType, 'LocalBusiness'],
-                '@id' => "{$siteUrl}/#branch-riyadh",
-                'name' => "{$appName} - المقر الرئيسي بالرياض",
-                'telephone' => $company?->phone_primary ?: '+966553970641',
-                'email' => $company?->main_email ?: 'work@e-data360.com',
-                'address' => [
-                    '@type' => 'PostalAddress',
-                    'streetAddress' => $company?->location_text ?: 'طريق الملك فهد',
-                    'addressLocality' => $company?->city_primary ?: 'الرياض',
-                    'addressRegion' => 'منطقة الرياض',
-                    'postalCode' => '12214',
-                    'addressCountry' => 'SA',
-                ],
-                'geo' => ($company?->latitude_primary && $company?->longitude_primary) ? [
-                    '@type' => 'GeoCoordinates',
-                    'latitude' => (string) $company->latitude_primary,
-                    'longitude' => (string) $company->longitude_primary,
-                ] : [
-                    '@type' => 'GeoCoordinates',
-                    'latitude' => '24.7136',
-                    'longitude' => '46.6753',
-                ],
-                'openingHoursSpecification' => [
-                    '@type' => 'OpeningHoursSpecification',
-                    'dayOfWeek' => ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday'],
-                    'opens' => '09:00',
-                    'closes' => '18:00',
-                ],
-            ]);
+        // English copies of pages whose text is Arabic only stay out of Google
+        if ($locale === 'en' && ! $hasEn) {
+            $m['robots'] = 'noindex,follow';
         }
 
-        if ($company?->location_secondary || $company?->city_secondary) {
-            $departments[] = array_filter([
-                '@type' => [$businessType, 'LocalBusiness'],
-                '@id' => "{$siteUrl}/#branch-jeddah",
-                'name' => "{$appName} - فرع منطقة مكة المكرمة وجدة",
-                'telephone' => $company?->phone_secondary ?: $company?->phone_primary,
-                'email' => $company?->main_email ?: 'work@e-data360.com',
-                'address' => [
-                    '@type' => 'PostalAddress',
-                    'streetAddress' => $company?->location_secondary ?: 'طريق الملك عبدالعزيز',
-                    'addressLocality' => $company?->city_secondary ?: 'جدة',
-                    'addressRegion' => 'منطقة مكة المكرمة',
-                    'addressCountry' => 'SA',
-                ],
-                'geo' => ($company?->latitude_secondary && $company?->longitude_secondary) ? [
-                    '@type' => 'GeoCoordinates',
-                    'latitude' => (string) $company->latitude_secondary,
-                    'longitude' => (string) $company->longitude_secondary,
-                ] : [
-                    '@type' => 'GeoCoordinates',
-                    'latitude' => '21.4858',
-                    'longitude' => '39.1925',
-                ],
-            ]);
+        // paginated lists keep their page number in the canonical address
+        $pageNo = (int) request()->query('page', 1);
+        $canon = $locale === 'en' ? $alt['en'] : $alt['ar'];
+        $m['canonical'] = $canon.($pageNo > 1 ? '?page='.$pageNo : '');
+        $m['alternates'] = $hasEn
+            ? ['ar' => $alt['ar'], 'en' => $alt['en'], 'x-default' => $alt['ar']]
+            : ['ar' => $alt['ar'], 'x-default' => $alt['ar']];
+        if ($pageNo > 1) {
+            $m['alternates'] = array_map(fn ($u) => $u.'?page='.$pageNo, $m['alternates']);
         }
 
-        // 4. Main Organization / ProfessionalService Schema
-        $orgSchema = array_filter([
-            '@type' => ['Organization', $businessType],
-            '@id' => "{$siteUrl}/#organization",
-            'name' => $appName,
-            'alternateName' => ['إي داتا 360', 'E-Data360 Analytics', 'E-Data 360'],
-            'url' => $siteUrl,
-            'logo' => $company?->logo_path ? asset('storage/' . $company->logo_path) : "{$siteUrl}/images/logo.png",
-            'description' => $company?->about_short ?: "شريكك الموثوق لتحليل البيانات وهندسة لوحات التحكم التفاعلية للمنشآت في المملكة العربية السعودية.",
-            'telephone' => $company?->phone_primary ?: '+966553970641',
+        $m['image'] = $this->abs($m['image'], $root);
+        $m['description'] = $this->plain($m['description'], 300);
+        $m['locale'] = $locale;
+        $m['og_locale'] = $locale === 'en' ? 'en_US' : 'ar_SA';
+        $m['gsc'] = $this->gscCode();
+        $m['graph'] = $this->graph($page, $m, $root);
+
+        return $m;
+    }
+
+    /** Google Search Console verification (the code pasted in the admin's SEO row for "home"). */
+    private function gscCode(): ?string
+    {
+        $code = trim((string) SeoSetting::where('page', 'home')->value('gsc_verification_code'));
+        if ($code === '' || str_contains($code, 'code-here')) {
+            return null;
+        }
+        if (preg_match('/content="([^"]+)"/', $code, $mm)) {
+            return $mm[1];
+        }
+
+        return $code;
+    }
+
+    private function graph(string $page, array $m, string $root): array
+    {
+        $company = CompanySetting::first();
+        $sameAs = SocialLink::where('is_active', true)->pluck('url')
+            ->filter(fn ($u) => is_string($u) && str_starts_with($u, 'http') && ! str_contains($u, 'wa.me') && ! str_contains($u, 'whatsapp'))
+            ->values()->all();
+
+        $org = array_filter([
+            '@type' => ['Organization', 'ProfessionalService'],
+            '@id' => $root.'/#organization',
+            'name' => self::BRAND,
+            'alternateName' => ['E-Data360', 'إي داتا 360', 'EDATA 360'],
+            'url' => $root,
+            'logo' => ['@type' => 'ImageObject', 'url' => $root.'/brand/icons/icon-512.png', 'width' => 512, 'height' => 512],
+            'image' => $root.'/brand/og/og-ar.jpg',
+            'description' => trans('seo.pages.home.d', [], 'ar'),
             'email' => $company?->main_email ?: 'work@e-data360.com',
-            'currenciesAccepted' => 'SAR',
-            'paymentAccepted' => 'Bank Transfer, Mada, Apple Pay, Credit Card',
-            'aggregateRating' => $ratingData,
+            'telephone' => $company?->phone_primary ?: '+966553970641',
+            'address' => ['@type' => 'PostalAddress', 'addressLocality' => $company?->city_primary ?: 'الرياض', 'addressCountry' => 'SA'],
             'areaServed' => [
                 ['@type' => 'Country', 'name' => 'Saudi Arabia'],
-                ['@type' => 'City', 'name' => 'الرياض'],
-                ['@type' => 'City', 'name' => 'جدة'],
-                ['@type' => 'City', 'name' => 'الدمام'],
-                ['@type' => 'City', 'name' => 'الخبر'],
-                ['@type' => 'City', 'name' => 'مكة المكرمة'],
-                ['@type' => 'City', 'name' => 'المدينة المنورة'],
+                ['@type' => 'Country', 'name' => 'United Arab Emirates'],
+                ['@type' => 'Place', 'name' => 'GCC'],
             ],
-            'hasOfferCatalog' => !empty($servicesCatalog) ? [
-                '@type' => 'OfferCatalog',
-                'name' => "دليل خدمات لوحات التحكم وتحليل البيانات - {$appName}",
-                'itemListElement' => $servicesCatalog,
-            ] : null,
-            'department' => !empty($departments) ? $departments : null,
+            'knowsAbout' => ['Power BI', 'Microsoft Excel', 'Data analysis', 'Dashboard design', 'KPI', 'Data cleaning', 'PowerPoint', 'Business intelligence'],
+            'knowsLanguage' => ['ar', 'en'],
+            'sameAs' => $sameAs ?: null,
         ]);
 
-        // 5. WebSite Schema
-        $webSiteSchema = [
+        $site = [
             '@type' => 'WebSite',
-            '@id' => "{$siteUrl}/#website",
-            'url' => $siteUrl,
-            'name' => $appName,
-            'description' => "منصة وحلول تحليل البيانات ولوحات التحكم التفاعلية للشركات السعودية",
-            'publisher' => ['@id' => "{$siteUrl}/#organization"],
-            'inLanguage' => 'ar-SA',
-            'potentialAction' => [
-                '@type' => 'SearchAction',
-                'target' => "{$siteUrl}/services?search={search_term_string}",
-                'query-input' => 'required name=search_term_string',
-            ],
+            '@id' => $root.'/#website',
+            'url' => $root,
+            'name' => self::BRAND,
+            'inLanguage' => ['ar', 'en'],
+            'publisher' => ['@id' => $root.'/#organization'],
         ];
 
-        // 6. BreadcrumbList Schema
-        $breadcrumbSchema = $this->getBreadcrumbSchema([
-            ['name' => 'الرئيسية', 'url' => $siteUrl],
-            ['name' => ($page === 'home' ? 'الرئيسية' : ($extraData['breadcrumb_title'] ?? $page)), 'url' => URL::current()],
-        ]);
-
-        // Build entire @graph
-        $graph = [
-            $orgSchema,
-            $webSiteSchema,
-            $breadcrumbSchema,
+        $webPage = [
+            '@type' => 'WebPage',
+            '@id' => $m['canonical'].'#webpage',
+            'url' => $m['canonical'],
+            'name' => $m['title'],
+            'description' => $m['description'],
+            'inLanguage' => $m['locale'],
+            'isPartOf' => ['@id' => $root.'/#website'],
+            'about' => ['@id' => $root.'/#organization'],
+            'primaryImageOfPage' => ['@type' => 'ImageObject', 'url' => $m['image']],
         ];
 
-        // Add FAQPage Schema if we have FAQ items
-        if (!empty($faqItems)) {
+        $graph = [$org, $site, $webPage];
+
+        $crumbs = $m['crumbs'];
+        if (! $crumbs && $page !== 'home') {
+            $crumbs = [[trans('seo.ui.home'), route('home')], [Str::before($m['title'], ' | '), $m['canonical']]];
+        }
+        if ($crumbs) {
             $graph[] = [
-                '@type' => 'FAQPage',
-                '@id' => "{$siteUrl}/#faq",
-                'mainEntity' => array_slice($faqItems, 0, 8),
+                '@type' => 'BreadcrumbList',
+                '@id' => $m['canonical'].'#breadcrumb',
+                'itemListElement' => collect($crumbs)->values()->map(fn ($c, $i) => [
+                    '@type' => 'ListItem',
+                    'position' => $i + 1,
+                    'name' => $c[0],
+                    'item' => $c[1],
+                ])->all(),
             ];
         }
 
-        return [
-            '@context' => 'https://schema.org',
-            '@graph' => $graph,
-        ];
+        return ['@context' => 'https://schema.org', '@graph' => array_merge($graph, $m['schema'])];
     }
 
-    /**
-     * Generate Organization Schema (Backwards compatibility helper)
-     */
-    public function getOrganizationSchema(): array
+    private function plain(?string $html, int $max): string
     {
-        $schema = $this->getDynamicSchema();
-        return $schema['@graph'][0] ?? [];
+        $t = trim(preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags(str_replace(['</p>', '<br>', '<br/>', '</li>', '</h2>', '</h3>'], ' ', (string) $html)))));
+
+        return Str::limit($t, $max, '…');
     }
 
-    /**
-     * Generate WebSite Schema (Backwards compatibility helper)
-     */
-    public function getWebSiteSchema(): array
+    private function abs(string $url, string $root): string
     {
-        $schema = $this->getDynamicSchema();
-        return $schema['@graph'][1] ?? [];
-    }
-
-    /**
-     * Generate Breadcrumb Schema
-     */
-    public function getBreadcrumbSchema(array $breadcrumbs = []): array
-    {
-        $siteUrl = rtrim(config('app.url', url('/')), '/');
-        
-        if (empty($breadcrumbs)) {
-            $breadcrumbs = [
-                ['name' => 'الرئيسية', 'url' => $siteUrl],
-                ['name' => 'الصفحة الحالية', 'url' => URL::current()],
-            ];
-        }
-
-        $items = [];
-        foreach ($breadcrumbs as $index => $breadcrumb) {
-            $items[] = [
-                '@type' => 'ListItem',
-                'position' => $index + 1,
-                'name' => $breadcrumb['name'],
-                'item' => $breadcrumb['url'],
-            ];
-        }
-
-        return [
-            '@type' => 'BreadcrumbList',
-            '@id' => URL::current() . '#breadcrumb',
-            'itemListElement' => $items,
-        ];
+        return str_starts_with($url, 'http') ? $url : $root.'/'.ltrim($url, '/');
     }
 }

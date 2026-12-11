@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Article;
 use App\Models\Project;
 use App\Models\Service;
+use App\Support\Locale;
 use Illuminate\Http\Response;
 
 class SitemapController extends Controller
@@ -15,8 +16,8 @@ class SitemapController extends Controller
     public function index()
     {
         $sitemaps = [
-            ['loc' => route('sitemap.pages'), 'lastmod' => now()->toAtomString()],
-            ['loc' => route('sitemap.services'), 'lastmod' => Service::where('is_active', true)->latest('updated_at')->first()?->updated_at?->toAtomString() ?: now()->toAtomString()],
+            ['loc' => route('sitemap.pages'), 'lastmod' => now()->startOfDay()->toAtomString()],
+            ['loc' => route('sitemap.services'), 'lastmod' => now()->startOfDay()->toAtomString()],
             ['loc' => route('sitemap.projects'), 'lastmod' => Project::where('status', 'published')->latest('updated_at')->first()?->updated_at?->toAtomString() ?: now()->toAtomString()],
             ['loc' => route('sitemap.articles'), 'lastmod' => Article::published()->latest('updated_at')->first()?->updated_at?->toAtomString() ?: now()->toAtomString()],
         ];
@@ -26,66 +27,74 @@ class SitemapController extends Controller
     }
 
     /**
-     * Generate pages sitemap
+     * Pages that exist in both languages: each listed in Arabic and English, with their hreflang twins.
      */
     public function pages()
     {
-        $pages = [
-            ['loc' => route('home'), 'changefreq' => 'daily', 'priority' => '1.0'],
-            ['loc' => route('about'), 'changefreq' => 'monthly', 'priority' => '0.8'],
-            ['loc' => route('services'), 'changefreq' => 'daily', 'priority' => '0.9'],
-            ['loc' => route('portfolio'), 'changefreq' => 'daily', 'priority' => '0.9'],
-            ['loc' => route('contact'), 'changefreq' => 'monthly', 'priority' => '0.7'],
-            ['loc' => route('testimonials.index'), 'changefreq' => 'weekly', 'priority' => '0.8'],
-            ['loc' => route('careers.create'), 'changefreq' => 'monthly', 'priority' => '0.6'],
-            ['loc' => route('request-design.create'), 'changefreq' => 'weekly', 'priority' => '0.9'],
-            ['loc' => route('articles'), 'changefreq' => 'daily', 'priority' => '0.8'],
-            ['loc' => route('privacy'), 'changefreq' => 'yearly', 'priority' => '0.3'],
-            ['loc' => route('terms'), 'changefreq' => 'yearly', 'priority' => '0.3'],
+        $routes = [
+            ['home', '1.0', 'weekly'], ['services', '0.9', 'weekly'], ['portfolio', '0.9', 'weekly'],
+            ['about', '0.7', 'monthly'], ['testimonials.index', '0.7', 'weekly'], ['request-design.create', '0.8', 'monthly'],
+            ['contact', '0.6', 'monthly'], ['articles', '0.7', 'weekly'], ['careers.create', '0.4', 'monthly'],
         ];
+        $pages = collect($routes)->flatMap(fn ($r) => $this->both(route($r[0]), $r[1], $r[2]))
+            ->merge([
+                ['loc' => route('privacy'), 'changefreq' => 'yearly', 'priority' => '0.2'],
+                ['loc' => route('terms'), 'changefreq' => 'yearly', 'priority' => '0.2'],
+            ]);
 
-        return response()->view('sitemap.pages', compact('pages'))
-            ->header('Content-Type', 'text/xml');
+        return $this->xml($pages);
     }
 
     /**
-     * Generate services sitemap
+     * One page per service and per sector, in both languages.
      */
     public function services()
     {
-        $pages = Service::where('is_active', true)
-            ->orderBy('order')
-            ->get()
-            ->map(function ($service) {
-                return [
-                    'loc' => route('services') . '#' . ($service->slug ?: $service->id),
-                    'changefreq' => 'weekly',
-                    'priority' => '0.8',
-                ];
-            });
+        $pages = collect(array_keys(trans('seo.services', [], 'ar')))
+            ->flatMap(fn ($k) => $this->both(route('services.show', $k), '0.9', 'monthly'))
+            ->merge(collect(array_keys(trans('seo.sectors', [], 'ar')))
+                ->flatMap(fn ($k) => $this->both(route('sectors.show', $k), '0.8', 'monthly')));
 
-        return response()->view('sitemap.pages', compact('pages'))
-            ->header('Content-Type', 'text/xml');
+        return $this->xml($pages);
     }
 
     /**
-     * Generate articles sitemap
+     * Published articles (Arabic only: their text has no English version yet).
      */
     public function articles()
     {
         $pages = Article::published()
             ->latest('published_at')
             ->get()
-            ->map(function ($article) {
-                return [
-                    'loc' => route('articles.show', $article),
-                    'changefreq' => 'weekly',
-                    'priority' => '0.7',
-                ];
-            });
+            ->map(fn ($article) => [
+                'loc' => route('articles.show', $article),
+                'lastmod' => ($article->updated_at ?? $article->published_at)?->toAtomString(),
+                'changefreq' => 'monthly',
+                'priority' => '0.7',
+            ]);
 
-        return response()->view('sitemap.pages', compact('pages'))
-            ->header('Content-Type', 'text/xml');
+        return $this->xml($pages);
+    }
+
+    /** An Arabic address and its /en twin, each pointing at the other. */
+    private function both(string $arUrl, string $priority, string $freq): array
+    {
+        $root = rtrim(config('app.url', url('/')), '/');
+        $ar = rtrim($arUrl, '/');
+        $path = substr($ar, strlen($root)) ?: '/';
+        $en = $root.Locale::toEn($path);
+        $alt = ['ar' => $ar ?: $root, 'en' => $en, 'x-default' => $ar ?: $root];
+
+        return [
+            ['loc' => $alt['ar'], 'priority' => $priority, 'changefreq' => $freq, 'alternates' => $alt],
+            ['loc' => $en, 'priority' => $priority, 'changefreq' => $freq, 'alternates' => $alt],
+        ];
+    }
+
+    private function xml($pages)
+    {
+        return response()->view('sitemap.pages', ['pages' => collect($pages)->values()])
+            ->header('Content-Type', 'text/xml; charset=UTF-8');
     }
 
     /**

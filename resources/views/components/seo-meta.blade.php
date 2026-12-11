@@ -1,18 +1,7 @@
-@props(['seo' => null, 'breadcrumbs' => [], 'schema' => null])
+@props(['seo' => null])
 
 @php
-    $seoService = app(\App\Services\SeoService::class);
-    $currentPage = request()->route()?->getName() ?: 'home';
-    
-    // Get Dynamic SEO data
-    $seoData = $seo instanceof \App\Models\SeoSetting 
-        ? $seoService->getPageSeo($seo->page) 
-        : $seoService->getPageSeo($currentPage);
-    
-    // Dynamic Schema.org Graph
-    $dynamicSchema = $seoService->getDynamicSchema($currentPage, [
-        'breadcrumb_title' => $seoData['meta_title'] ?? $currentPage
-    ]);
+    $seoData = app(\App\Services\SeoService::class)->meta(\App\Support\Locale::page(), $seo);
 
     // Active services for WebMCP tools
     $activeServicesForMcp = \App\Models\Service::where('is_active', true)
@@ -24,59 +13,41 @@
 @endphp
 
 {{-- =========================================================================
-     1. Basic Meta Tags & Canonical
+     1. Title, description, canonical and the page in the other language
      ========================================================================= --}}
-<title>{{ $seoData['meta_title'] }}</title>
-<meta name="description" content="{{ $seoData['meta_description'] }}">
-@if(!empty($seoData['meta_keywords']))
-<meta name="keywords" content="{{ is_array($seoData['meta_keywords']) ? implode(', ', $seoData['meta_keywords']) : $seoData['meta_keywords'] }}">
-@endif
-<meta name="author" content="E-DATA360">
+<title>{{ $seoData['title'] }}</title>
+<meta name="description" content="{{ $seoData['description'] }}">
 <meta name="robots" content="{{ $seoData['robots'] }}">
-<link rel="canonical" href="{{ $seoData['canonical_url'] }}">
-<link rel="alternate" hreflang="ar-SA" href="{{ $seoData['canonical_url'] }}">
-<link rel="alternate" hreflang="x-default" href="{{ $seoData['canonical_url'] }}">
+<link rel="canonical" href="{{ $seoData['canonical'] }}">
+@foreach($seoData['alternates'] as $lang => $href)
+<link rel="alternate" hreflang="{{ $lang }}" href="{{ $href }}">
+@endforeach
+@if($seoData['gsc'])
+<meta name="google-site-verification" content="{{ $seoData['gsc'] }}">
+@endif
 
 {{-- =========================================================================
-     2. Saudi Arabia GEO Location Meta Tags
+     2. Where we are (Saudi Arabia)
      ========================================================================= --}}
-<meta name="geo.region" content="SA-01">
-<meta name="geo.placename" content="{{ $company?->city_primary ?: 'الرياض' }}، المملكة العربية السعودية">
-<meta name="geo.position" content="{{ $company?->latitude_primary ?: '24.7136' }};{{ $company?->longitude_primary ?: '46.6753' }}">
-<meta name="ICBM" content="{{ $company?->latitude_primary ?: '24.7136' }}, {{ $company?->longitude_primary ?: '46.6753' }}">
-<meta name="language" content="Arabic">
-<meta name="country" content="Saudi Arabia">
+<meta name="geo.region" content="SA">
+<meta name="geo.placename" content="{{ $company?->city_primary ?: 'الرياض' }}">
 
 {{-- =========================================================================
-     3. Open Graph & Social Meta Tags
+     3. Sharing card (WhatsApp, LinkedIn, X…)
      ========================================================================= --}}
-<meta property="og:title" content="{{ $seoData['og_title'] }}">
-<meta property="og:description" content="{{ $seoData['og_description'] }}">
-<meta property="og:type" content="{{ $seoData['og_type'] }}">
-<meta property="og:url" content="{{ url()->current() }}">
-@if(!empty($seoData['og_image']))
-<meta property="og:image" content="{{ $seoData['og_image'] }}">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-@endif
-<meta property="og:site_name" content="E-DATA360">
-<meta property="og:locale" content="ar_SA">
-
-{{-- =========================================================================
-     4. Twitter Card Meta Tags
-     ========================================================================= --}}
-<meta name="twitter:card" content="{{ $seoData['twitter_card'] }}">
-<meta name="twitter:title" content="{{ $seoData['og_title'] }}">
-<meta name="twitter:description" content="{{ $seoData['og_description'] }}">
-@if(!empty($seoData['og_image']))
-<meta name="twitter:image" content="{{ $seoData['og_image'] }}">
-@endif
-@if(!empty($seoData['twitter_site']))
-<meta name="twitter:site" content="{{ $seoData['twitter_site'] }}">
-@endif
-@if(!empty($seoData['twitter_creator']))
-<meta name="twitter:creator" content="{{ $seoData['twitter_creator'] }}">
-@endif
+<meta property="og:site_name" content="E-Data 360">
+<meta property="og:title" content="{{ $seoData['title'] }}">
+<meta property="og:description" content="{{ $seoData['description'] }}">
+<meta property="og:type" content="{{ $seoData['type'] }}">
+<meta property="og:url" content="{{ $seoData['canonical'] }}">
+<meta property="og:image" content="{{ $seoData['image'] }}">
+<meta property="og:image:alt" content="{{ $seoData['image_alt'] }}">
+<meta property="og:locale" content="{{ $seoData['og_locale'] }}">
+<meta property="og:locale:alternate" content="{{ $seoData['og_locale'] === 'ar_SA' ? 'en_US' : 'ar_SA' }}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{{ $seoData['title'] }}">
+<meta name="twitter:description" content="{{ $seoData['description'] }}">
+<meta name="twitter:image" content="{{ $seoData['image'] }}">
 
 {{-- =========================================================================
      5. AI Agent Discovery & Protocol Links (RFC 8288, WebMCP, ARD, SEP-1649)
@@ -91,17 +62,11 @@
 <link rel="author" type="text/markdown" href="{{ url('/auth.md') }}">
 
 {{-- =========================================================================
-     6. Schema.org JSON-LD Structured Data Graph
+     6. Schema.org graph (organisation, site, page, breadcrumb + the page's own item)
      ========================================================================= --}}
 <script type="application/ld+json">
-{!! json_encode($dynamicSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT) !!}
+{!! json_encode($seoData['graph'], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!}
 </script>
-
-@if(!empty($schema))
-<script type="application/ld+json">
-{!! json_encode($schema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT) !!}
-</script>
-@endif
 
 {{-- =========================================================================
      7. WebMCP Browser AI Agent API Integration
@@ -194,10 +159,3 @@
     }
 })();
 </script>
-
-{{-- =========================================================================
-     8. Google Search Console & Analytics
-     ========================================================================= --}}
-@if(!empty($seoData['gsc_verification_code']))
-<meta name="google-site-verification" content="{{ $seoData['gsc_verification_code'] }}">
-@endif

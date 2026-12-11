@@ -22,6 +22,8 @@
     $workFor = fn ($key) => $cards->filter(fn ($p) => collect($p['types'])->pluck('slug')->intersect($types[$key] ?? [])->isNotEmpty())->take(3)->values();
     $name = function ($s) { $t = __('site.services.items.'.$s->slug); return is_array($t) ? $t['name'] : $s->title; };
     $show = __('site.services.show');
+    // each service also has its own page (/services/power-bi-dashboards …) for search
+    $pageFor = collect(trans('seo.services', [], 'ar'))->mapWithKeys(fn ($v, $k) => [$v['db'] => $k]);
     $wa = preg_replace('/[^0-9]/', '', $companySettings->whatsapp_number ?? '966553970641');
 @endphp
 <x-layouts.e360 :seo="$seo" page="services" :company-settings="$companySettings">
@@ -86,6 +88,9 @@
                                 <p class="x-menu-card__sub">{{ __('site.services.what_you_get') }}</p>
                                 <ul>@foreach($points as $pt)<li>{{ $pt }}</li>@endforeach</ul>
                             @endif
+                            @if(isset($pageFor[$s->slug]))
+                                <a class="x-svc-more" href="{{ route('services.show', $pageFor[$s->slug]) }}">{{ __('seo.ui.details') }}</a>
+                            @endif
                         </div>
                         <div class="x-menu-card__pane" data-sc-pane="1" hidden>
                             @forelse($work as $w)
@@ -126,6 +131,15 @@
                     <li class="x-step"><i aria-hidden="true"></i><h3>{{ $s['t'] }}</h3><p>{{ $s['d'] }}</p></li>
                 @endforeach
             </ol>
+        </div>
+    </section>
+
+    <section class="x-section x-sp-more" aria-label="{{ __('seo.ui.sectors') }}">
+        <div class="x-wrap">
+            <h2>{{ __('seo.ui.by_service') }}</h2>
+            <p class="x-sp__links">@foreach(__('seo.services') as $k => $o)<a class="x-chip" href="{{ route('services.show', $k) }}">{{ $o['name'] }}</a>@endforeach</p>
+            <h2>{{ __('seo.ui.by_sector') }}</h2>
+            <p class="x-sp__links">@foreach(__('seo.sectors') as $k => $o)<a class="x-chip" href="{{ route('sectors.show', $k) }}">{{ $o['name'] }}</a>@endforeach</p>
         </div>
     </section>
 

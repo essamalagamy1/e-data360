@@ -4,7 +4,7 @@
     $words = count(preg_split('/\s+/u', trim(strip_tags((string) $article->content)), -1, PREG_SPLIT_NO_EMPTY));
     $mins = max(1, (int) ceil($words / 200));
 @endphp
-<x-layouts.e360 page="article">
+<x-layouts.e360 page="article" :seo="$article">
     <div class="x-readbar" data-read-bar aria-hidden="true"></div>
 
     <article class="x-article" data-read>

@@ -19,12 +19,12 @@
 
         <nav class="x-nav__links" aria-label="{{ __('site.nav.menu') }}">
             @foreach($links as $l)
-                <a href="{{ route($l['route']) }}" @class(['is-active' => request()->routeIs(...(array) $l['match'])])>{{ $l['label'] }}</a>
+                <a href="{{ route($l['route']) }}" @class(['is-active' => \App\Support\Locale::is(...(array) $l['match'])])>{{ $l['label'] }}</a>
             @endforeach
         </nav>
 
         <div class="x-nav__tools">
-            <a class="x-chip" href="{{ route('lang.switch', $other) }}" hreflang="{{ $other }}" lang="{{ $other }}">{{ __('site.nav.lang_other') }}</a>
+            <a class="x-chip" href="{{ \App\Support\Locale::switchUrl() }}" hreflang="{{ $other }}" lang="{{ $other }}">{{ __('site.nav.lang_other') }}</a>
             <button class="x-icon-btn" type="button" data-theme-toggle
                     data-label-dark="{{ __('site.nav.theme_dark') }}" data-label-light="{{ __('site.nav.theme_light') }}"
                     aria-label="{{ __('site.nav.theme_light') }}">
@@ -41,7 +41,7 @@
     <div class="x-menu" id="x-menu" hidden>
         <nav aria-label="{{ __('site.nav.menu') }}">
             @foreach($links as $i => $l)
-                <a href="{{ route($l['route']) }}" style="--i: {{ $i }}" @class(['is-active' => request()->routeIs(...(array) $l['match'])])>{{ $l['label'] }}</a>
+                <a href="{{ route($l['route']) }}" style="--i: {{ $i }}" @class(['is-active' => \App\Support\Locale::is(...(array) $l['match'])])>{{ $l['label'] }}</a>
             @endforeach
             <a class="x-btn x-btn--solid" href="{{ route('request-design.create') }}" style="--i: {{ count($links) }}">{{ __('site.nav.cta') }}</a>
         </nav>
@@ -59,7 +59,7 @@
 @endphp
 <nav class="x-tabbar" aria-label="{{ __('site.nav.menu') }}">
     @foreach($tabs as $t)
-        @php $on = request()->routeIs(...(array) $t['match']); @endphp
+        @php $on = \App\Support\Locale::is(...(array) $t['match']); @endphp
         <a href="{{ route($t['route']) }}" @class(['is-active' => $on]) @if($on) aria-current="page" @endif>
             <svg viewBox="0 0 24 24" aria-hidden="true">{!! $t['ico'] !!}</svg><span>{{ $t['label'] }}</span>
         </a>
