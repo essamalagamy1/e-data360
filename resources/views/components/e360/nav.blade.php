@@ -12,6 +12,25 @@
     $other = __('site.nav.lang_other_code');
 @endphp
 <header class="x-nav" data-nav>
+    {{-- Year-end offer bar: shows until 29 Dec 2026 (Riyadh time), then disappears by itself. --}}
+    @php $promoOn = now('Asia/Riyadh')->lt(\Carbon\Carbon::create(2026, 12, 30, 0, 0, 0, 'Asia/Riyadh')); $promoAr = app()->getLocale() === 'ar'; @endphp
+    @if($promoOn)
+        <div class="x-promo" data-promo>
+            <a class="x-promo__link" href="{{ route('request-design.create') }}">
+                <span class="x-promo__tag">{{ $promoAr ? 'عرض نهاية السنة' : 'Year-end offer' }}</span>
+                <span class="x-promo__text">
+                    @if($promoAr)
+                        خصم يصل إلى <b>15%</b> على داشبوردات نهاية السنة<span class="x-promo__more"> (Premier والاحترافية)</span> · لحد 29 ديسمبر
+                    @else
+                        Up to <b>15% off</b> year-end dashboards<span class="x-promo__more"> (Premier &amp; Professional)</span> · until 29 Dec
+                    @endif
+                </span>
+                <span class="x-promo__go" aria-hidden="true">{{ $promoAr ? '←' : '→' }}</span>
+            </a>
+            <button class="x-promo__x" type="button" data-promo-close aria-label="{{ $promoAr ? 'إغلاق' : 'Close' }}">×</button>
+        </div>
+        <script>try{if(localStorage.getItem('promo-ye2026')){document.querySelector('[data-promo]').hidden=true}}catch(e){}document.querySelector('[data-promo-close]').addEventListener('click',function(){document.querySelector('[data-promo]').hidden=true;try{localStorage.setItem('promo-ye2026','1')}catch(e){}});</script>
+    @endif
     <div class="x-nav__bar">
         <a class="x-nav__brand" href="{{ route('home') }}" aria-label="E-Data 360">
             <span class="x-logo"><img class="x-logo__dark" src="/brand/e-data360-logo-on-dark.svg" alt="E-Data 360" width="180" height="61"><img class="x-logo__light" src="/brand/e-data360-logo-color.svg" alt="" width="180" height="61"></span>
