@@ -61,7 +61,7 @@ return [
     ],
 
     'logos' => [
-        'title' => 'Teams from :n organisations have worked with us',
+        'title' => 'Our partners',
     ],
 
     'proof' => [

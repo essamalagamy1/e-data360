@@ -113,19 +113,22 @@
         </div>
     </section>
 
-    {{-- ============ CLIENTS: the wall of 138 client logos that spells «e-data» (jpg made in جدار العملاء e-data/banner.py),
-         sliding sideways forever; hover pauses it ============ --}}
+    {{-- ============ PARTNERS: our 138 client logos in six separate rows (cut from the wall banner by جدار العملاء e-data/rows.py),
+         all rows slide the same way at the same speed so the tiles keep spelling «e-data»; hover pauses it ============ --}}
     <section class="x-logos" aria-labelledby="logos-title">
         <div class="x-wrap">
-            <h2 id="logos-title" class="x-logos__title">{{ __('site.logos.title', ['n' => 138]) }}</h2>
+            <h2 id="logos-title" class="x-logos__title x-logos__title--big">{{ __('site.logos.title') }}</h2>
         </div>
-        <div class="x-wall" role="img" aria-label="{{ __('site.logos.title', ['n' => 138]) }}">
-            <div class="x-wall__track">
-                @foreach([false, true] as $copy)
-                    <img src="/brand/clients/wall-banner-360.webp" srcset="/brand/clients/wall-banner-360.webp 1820w, /brand/clients/wall-banner-640.webp 3236w"
-                         sizes="(max-width: 760px) 1012px, 1518px" width="1820" height="360" alt="" decoding="async" loading="lazy" @if($copy) aria-hidden="true" @endif>
-                @endforeach
-            </div>
+        <div class="x-partners" role="img" aria-label="{{ __('site.logos.title') }}">
+            @foreach(range(1, 6) as $r)
+                <div class="x-partners__row">
+                    <div class="x-partners__track">
+                        @foreach([false, true] as $copy)
+                            <img src="/brand/clients/partners-row-{{ $r }}.webp" width="6026" height="180" alt="" decoding="async" loading="lazy" @if($copy) aria-hidden="true" @endif>
+                        @endforeach
+                    </div>
+                </div>
+            @endforeach
         </div>
     </section>
 

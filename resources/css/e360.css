@@ -1836,12 +1836,14 @@ html.js .x-team.is-in .x-org__node:hover { transform: translateY(-4px); transiti
 html[lang="en"] .x-client--name span { direction: ltr; }
 .x-client:hover { transform: translateY(-3px); box-shadow: 0 10px 24px -14px color-mix(in srgb, var(--navy) 45%, transparent); }
 @keyframes x-marquee { to { transform: translateX(-50%); } }
-.x-wall { direction: ltr; overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
-.x-wall__track { display: flex; width: max-content; animation: x-marquee 90s linear infinite; }
-.x-wall:hover .x-wall__track { animation-play-state: paused; }
-.x-wall__track img { display: block; flex: none; height: 300px; width: auto; border-radius: 0; }
-@media (max-width: 760px) { .x-wall__track img { height: 200px; } .x-wall__track { animation-duration: 70s; } }
-@media (prefers-reduced-motion: reduce) { .x-wall { overflow-x: auto; } .x-wall__track { animation: none; } .x-wall__track img[aria-hidden="true"] { display: none; } }
+.x-logos__title--big { font-family: var(--f-display, var(--f-body)); font-size: clamp(1.6rem, 3.2vw, 2.4rem); font-weight: 800; color: var(--ink); }
+.x-partners { display: grid; gap: 0; direction: ltr; -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent); mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent); }
+.x-partners__row { overflow: hidden; padding-block: 5px; }
+.x-partners__track { display: flex; width: max-content; animation: x-marquee 160s linear infinite; will-change: transform; }
+.x-partners:hover .x-partners__track { animation-play-state: paused; }
+.x-partners__track img { display: block; flex: none; height: 76px; width: auto; filter: drop-shadow(0 6px 12px rgba(4, 30, 60, .10)); }
+@media (max-width: 760px) { .x-partners__row { padding-block: 4px; } .x-partners__track img { height: 54px; } .x-partners__track { animation-duration: 120s; } }
+@media (prefers-reduced-motion: reduce) { .x-partners__row { overflow-x: auto; } .x-partners__track { animation: none; } .x-partners__track img[aria-hidden="true"] { display: none; } }
 @media (max-width: 760px) {
     .x-logos__row { --k: .7; --tile: 68px; --gap: 9px; padding-block: 4px; }
     .x-client { padding: 0 18px; border-radius: 14px; }
