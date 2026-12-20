@@ -114,7 +114,7 @@
     </section>
 
     {{-- ============ PARTNERS: our 138 client logos in six separate rows (cut from the wall banner by جدار العملاء e-data/rows.py),
-         all rows slide the same way at the same speed so the tiles keep spelling «e-data»; hover pauses it ============ --}}
+         all rows slide the same way at the same speed so the tiles keep spelling «E-Data»; hover pauses it ============ --}}
     <section class="x-logos" aria-labelledby="logos-title">
         <div class="x-wrap">
             <h2 id="logos-title" class="x-logos__title x-logos__title--big">{{ __('site.logos.title') }}</h2>
@@ -124,7 +124,7 @@
                 <div class="x-partners__row">
                     <div class="x-partners__track">
                         @foreach([false, true] as $copy)
-                            <img src="/brand/clients/partners-row-{{ $r }}.webp?v=lime" width="6026" height="180" alt="" decoding="async" loading="lazy" @if($copy) aria-hidden="true" @endif>
+                            <img src="/brand/clients/partners-row-{{ $r }}.webp?v=E-Data" width="6026" height="180" alt="" decoding="async" loading="lazy" @if($copy) aria-hidden="true" @endif>
                         @endforeach
                     </div>
                 </div>
