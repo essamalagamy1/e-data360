@@ -29,7 +29,7 @@
             </a>
             <button class="x-promo__x" type="button" data-promo-close aria-label="{{ $promoAr ? 'إغلاق' : 'Close' }}">×</button>
         </div>
-        <script>try{if(localStorage.getItem('promo-ye2026')){document.querySelector('[data-promo]').hidden=true}}catch(e){}document.querySelector('[data-promo-close]').addEventListener('click',function(){document.querySelector('[data-promo]').hidden=true;try{localStorage.setItem('promo-ye2026','1')}catch(e){}});</script>
+        <script>try{if(sessionStorage.getItem('promo-ye2026b')){document.querySelector('[data-promo]').hidden=true}}catch(e){}document.querySelector('[data-promo-close]').addEventListener('click',function(){document.querySelector('[data-promo]').hidden=true;try{sessionStorage.setItem('promo-ye2026b','1')}catch(e){}});</script>
     @endif
     <div class="x-nav__bar">
         <a class="x-nav__brand" href="{{ route('home') }}" aria-label="E-Data 360">
