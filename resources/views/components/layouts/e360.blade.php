@@ -86,6 +86,12 @@
         <x-e360.icon name="whatsapp" />
     </a>
 
+    {{-- our own chat button: always on screen (phones included); opens the Tawhub chat, or WhatsApp if Tawhub has not loaded on this device --}}
+    <a class="x-chat" data-chat href="https://wa.me/{{ $cleanWhatsapp }}?text={{ urlencode(__('site.cta.wa_text')) }}" target="_blank" rel="noopener" aria-label="{{ app()->getLocale() === 'ar' ? 'مساعدك الذكي' : 'Your smart assistant' }}">
+        <img src="/brand/icons/chat-bot-saudi.svg" alt="" width="40" height="40">
+        <span>{{ app()->getLocale() === 'ar' ? 'مساعدك الذكي' : 'Smart assistant' }}</span>
+    </a>
+
     @if($analyticsSettings && $analyticsSettings->gtm_enabled && $analyticsSettings->gtm_container_id)
         <script>
             (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','{{ $analyticsSettings->gtm_container_id }}');
@@ -115,28 +121,38 @@
     {{-- Tawhub chat widget (added at the owner's request) --}}
     <script src="https://tawhub.com/embed/chat.js" data-widget="wgt_9fas5rs22x6lw9qgnpbfznouhh1tch4f" async></script>
     <script>
-        // our Saudi AI bot icon in the Tawhub chat; stack its button right above our WhatsApp button (same corner), and keep both clear of the phone tab bar
+        // Tawhub chat: its own launcher is hidden and our .x-chat button opens it (so the button shows on every phone even when Tawhub is slow or blocked).
+        // Our Saudi AI bot icon in its window, and on phones the window opens full screen above everything.
         (function () {
-            var fix = function (host) {
-                if (!host.shadowRoot || host.shadowRoot.getElementById('tw-stack')) return;
-                var side = document.documentElement.dir === 'rtl' ? 'right' : 'left', other = side === 'right' ? 'left' : 'right';
+            var btn = document.querySelector('[data-chat]'), host = null;
+            var fix = function (h) {
+                host = h;
+                if (!h.shadowRoot || h.shadowRoot.getElementById('tw-stack')) return;
                 var st = document.createElement('style'); st.id = 'tw-stack';
+                var side = document.documentElement.dir === 'rtl' ? 'right' : 'left', other = side === 'right' ? 'left' : 'right';
                 st.textContent =
-                    '.tw-launcher img{width:44px!important;height:44px!important;border-radius:0!important;object-fit:contain!important}' +
+                    '.tw-launcher{display:none!important}' +
                     '.tw-avatar img{width:34px!important;height:34px!important;object-fit:contain!important}' +
                     '.tw-root{bottom:90px!important;' + side + ':22px!important;' + other + ':auto!important}' +
                     '.tw-panel{bottom:150px!important;' + side + ':22px!important;' + other + ':auto!important;max-height:calc(100vh - 170px)!important}' +
                     '@media (max-width:760px){' +
                     '.tw-root{bottom:calc(142px + env(safe-area-inset-bottom))!important;' + side + ':14px!important}' +
                     '.tw-panel{left:12px!important;right:12px!important;bottom:calc(200px + env(safe-area-inset-bottom))!important;max-height:calc(100vh - 220px)!important}}';
-                host.shadowRoot.appendChild(st);
-                // our Saudi AI bot (shemagh, agal, thobe) instead of the small 32px picture from Tawhub
+                h.shadowRoot.appendChild(st);
                 var mark = '/brand/icons/chat-bot-saudi.svg';
-                var swap = function () { host.shadowRoot.querySelectorAll('.tw-launcher img, .tw-avatar img').forEach(function (i) { if (i.getAttribute('src') !== mark) i.src = mark; }); };
-                swap(); new MutationObserver(swap).observe(host.shadowRoot, { childList: true, subtree: true });
+                var swap = function () { h.shadowRoot.querySelectorAll('.tw-avatar img').forEach(function (i) { if (i.getAttribute('src') !== mark) i.src = mark; }); };
+                swap(); new MutationObserver(swap).observe(h.shadowRoot, { childList: true, subtree: true });
+                // hide our button while the chat window is open
+                var root = h.shadowRoot.querySelector('.tw-root');
+                if (root && btn) new MutationObserver(function () { btn.classList.toggle('is-hidden', root.classList.contains('tw-open')); }).observe(root, { attributes: true, attributeFilter: ['class'] });
             };
             var look = function () { var h = document.getElementById('tawhub-embed-host'); if (h) { fix(h); return true; } };
             if (!look()) new MutationObserver(function (m, o) { if (look()) o.disconnect(); }).observe(document.body, { childList: true });
+            if (btn) btn.addEventListener('click', function (e) {
+                var l = host && host.shadowRoot && host.shadowRoot.querySelector('.tw-launcher');
+                if (!l) return; // Tawhub not loaded here: the link opens WhatsApp
+                e.preventDefault(); l.click();
+            });
         })();
     </script>
 </body>

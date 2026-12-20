@@ -113,29 +113,20 @@
         </div>
     </section>
 
-    {{-- ============ CLIENTS: three rows of the organisations we worked for (logo, or the name when we have no logo);
-         the middle row runs the other way, hover pauses a row ============ --}}
+    {{-- ============ CLIENTS: the wall of 138 client logos that spells «e-data» (jpg made in جدار العملاء e-data/banner.py),
+         sliding sideways forever; hover pauses it ============ --}}
     <section class="x-logos" aria-labelledby="logos-title">
         <div class="x-wrap">
-            <h2 id="logos-title" class="x-logos__title">{{ __('site.logos.title', ['n' => \App\Support\ClientList::stripCount()]) }}</h2>
+            <h2 id="logos-title" class="x-logos__title">{{ __('site.logos.title', ['n' => 138]) }}</h2>
         </div>
-        @foreach(\App\Support\ClientList::stripRows(app()->getLocale()) as $i => $row)
-            <div class="x-logos__row {{ $i % 2 ? 'x-logos__row--back' : '' }}">
-                <ul class="x-logos__track" style="--dur: {{ 34 + count($row) * 2.6 }}s">
-                    @foreach([false, true] as $copy)
-                        @foreach($row as $c)
-                            @if($c['src'])
-                                <li class="x-client" @if($copy) aria-hidden="true" @endif title="{{ $c['name'] }}" style="--w: {{ $c['w'] }}">
-                                    <img src="{{ $c['src'] }}" alt="{{ $copy ? '' : $c['name'] }}" width="{{ $c['w'] }}" height="{{ $c['h'] }}" decoding="async" fetchpriority="low">
-                                </li>
-                            @else
-                                <li class="x-client x-client--name" @if($copy) aria-hidden="true" @endif><span>{{ $c['name'] }}</span></li>
-                            @endif
-                        @endforeach
-                    @endforeach
-                </ul>
+        <div class="x-wall" role="img" aria-label="{{ __('site.logos.title', ['n' => 138]) }}">
+            <div class="x-wall__track">
+                @foreach([false, true] as $copy)
+                    <img src="/brand/clients/wall-banner-360.webp" srcset="/brand/clients/wall-banner-360.webp 1820w, /brand/clients/wall-banner-640.webp 3236w"
+                         sizes="(max-width: 760px) 1012px, 1518px" width="1820" height="360" alt="" decoding="async" loading="lazy" @if($copy) aria-hidden="true" @endif>
+                @endforeach
             </div>
-        @endforeach
+        </div>
     </section>
 
     {{-- ============ WORK: our own sample projects, in the 3D ring (same as «حلقة» on /portfolio) ============ --}}

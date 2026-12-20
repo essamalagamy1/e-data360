@@ -592,6 +592,10 @@ html[dir="ltr"] .x-promo__link:hover .x-promo__go { transform: translateX(4px); 
 @media (max-width: 420px) { .x-cert { flex-wrap: wrap; } .x-cert__ok { position: absolute; top: 10px; inset-inline-end: 10px; } .x-cert__txt { flex-basis: 100%; } }
 .x-wa { position: fixed; bottom: 22px; inset-inline-start: 22px; z-index: 50; width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-size: 1.6rem; background: #1FAF55; box-shadow: 0 14px 34px -10px rgba(31, 175, 85, .7); text-decoration: none; transition: transform .25s var(--ease); }
 .x-wa:hover { transform: scale(1.08) rotate(-6deg); }
+.x-chat { position: fixed; bottom: 90px; inset-inline-start: 22px; z-index: 50; display: inline-flex; align-items: center; gap: 8px; height: 50px; padding-inline: 6px 16px; border-radius: 999px; background: #043F5D; color: #fff; font-weight: 700; font-size: .92rem; text-decoration: none; box-shadow: 0 14px 34px -10px rgba(4, 30, 60, .6); transition: transform .25s var(--ease), opacity .2s; }
+.x-chat img { width: 40px; height: 40px; flex: none; }
+.x-chat:hover { transform: translateY(-2px); }
+.x-chat.is-hidden { opacity: 0; pointer-events: none; }
 
 /* ==========================================================================
    Reduced motion: no flight, no drifting, everything visible right away
@@ -1772,6 +1776,8 @@ html.e360 a, html.e360 button { touch-action: manipulation; }
     /* room for the tab bar at the end of every page, and WhatsApp sits above it */
     .x-body { padding-bottom: calc(80px + env(safe-area-inset-bottom)); }
     .x-wa { bottom: calc(84px + env(safe-area-inset-bottom)); inset-inline-start: 14px; width: 48px; height: 48px; font-size: 1.35rem; }
+    .x-chat { bottom: calc(142px + env(safe-area-inset-bottom)); inset-inline-start: 14px; height: 46px; font-size: .86rem; }
+    .x-chat img { width: 36px; height: 36px; }
     /* the «more» menu opens as a sheet above the tab bar */
     .x-menu { padding-bottom: calc(90px + env(safe-area-inset-bottom)); place-items: end center; }
     .x-menu nav { gap: 6px; }
@@ -1830,6 +1836,12 @@ html.js .x-team.is-in .x-org__node:hover { transform: translateY(-4px); transiti
 html[lang="en"] .x-client--name span { direction: ltr; }
 .x-client:hover { transform: translateY(-3px); box-shadow: 0 10px 24px -14px color-mix(in srgb, var(--navy) 45%, transparent); }
 @keyframes x-marquee { to { transform: translateX(-50%); } }
+.x-wall { direction: ltr; overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
+.x-wall__track { display: flex; width: max-content; animation: x-marquee 90s linear infinite; }
+.x-wall:hover .x-wall__track { animation-play-state: paused; }
+.x-wall__track img { display: block; flex: none; height: 300px; width: auto; border-radius: 0; }
+@media (max-width: 760px) { .x-wall__track img { height: 200px; } .x-wall__track { animation-duration: 70s; } }
+@media (prefers-reduced-motion: reduce) { .x-wall { overflow-x: auto; } .x-wall__track { animation: none; } .x-wall__track img[aria-hidden="true"] { display: none; } }
 @media (max-width: 760px) {
     .x-logos__row { --k: .7; --tile: 68px; --gap: 9px; padding-block: 4px; }
     .x-client { padding: 0 18px; border-radius: 14px; }
