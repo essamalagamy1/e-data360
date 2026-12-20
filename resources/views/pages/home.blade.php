@@ -124,7 +124,7 @@
                 <div class="x-partners__row">
                     <div class="x-partners__track">
                         @foreach([false, true] as $copy)
-                            <img src="/brand/clients/partners-row-{{ $r }}.webp?v=E-Data" width="6026" height="180" alt="" decoding="async" loading="lazy" @if($copy) aria-hidden="true" @endif>
+                            <img src="/brand/clients/partners-row-{{ $r }}.webp?v=E-Data-blue" width="6026" height="180" alt="" decoding="async" loading="lazy" @if($copy) aria-hidden="true" @endif>
                         @endforeach
                     </div>
                 </div>
