@@ -11,14 +11,18 @@ class ProjectCards
 {
     public static function all(): array
     {
-        return Project::where('status', 'published')
+        $cards = Project::where('status', 'published')
             ->with(['types', 'projectImages' => fn ($q) => $q->orderBy('order')])
             ->orderByDesc('is_featured')->latest('id')
             ->get()
             ->filter(fn (Project $p) => $p->main_image)
             ->map(fn (Project $p) => self::card($p))
-            ->values()
-            ->all();
+            ->values();
+
+        // Dashboards open the gallery; the websites and systems follow as one group (Tawhub leads it).
+        [$web, $rest] = $cards->partition(fn ($c) => in_array('web-sites', array_column($c['types'], 'slug'), true));
+
+        return $rest->take(8)->concat($web)->concat($rest->skip(8))->values()->all();
     }
 
     public static function card(Project $p): array

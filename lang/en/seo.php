@@ -168,18 +168,20 @@ return [
         ],
         'websites-and-systems' => [
             'name' => 'Websites and systems',
-            't' => 'Custom Websites and Internal Management Systems | E-Data 360',
+            't' => 'Website Design, Web Platforms and Custom Systems | E-Data 360',
             'd' => 'Company websites and internal systems built around how you work: staff, tasks, sales and customer management, with a dashboard for your team.',
             'h1' => 'Custom websites and systems',
             'lead' => 'Websites and software built around the way you work, not a template you have to adapt to.',
             'body' => [
                 'As your business grows, scattered files stop being enough. We build an internal system that keeps staff, tasks, sales or customer data in one place, with permissions for each person and a dashboard of the numbers that matter.',
                 'We also design company websites that present your services and work professionally on phones and computers.',
+                'And we build full platforms: learning platforms for schools and instructors, restaurant subscriptions, classifieds, and WhatsApp automation on our own product, Tawhub. Samples are below.',
             ],
             'for' => [
                 'A company running on scattered files that wants one system',
                 'A business that needs a website for its services and work',
                 'A department that needs a system with per-user permissions',
+                'Anyone with an idea for a platform or web app',
             ],
             'get' => [
                 'A review of how you work before design',
@@ -191,6 +193,34 @@ return [
             'faq' => [
                 ['q' => 'Can the system feed a Power BI dashboard?', 'a' => 'Yes, the data saved in the system can be shown in Power BI or inside the system itself.'],
                 ['q' => 'Who owns the system after delivery?', 'a' => 'You do. We agree on hosting and handover at the start of the project.'],
+            ],
+        ],
+        'whatsapp-automation' => [
+            'name' => 'WhatsApp automation',
+            't' => 'WhatsApp Automation and API Integration for Business | E-Data 360',
+            'd' => 'WhatsApp automation for companies and stores on our own platform, Tawhub: bulk and scheduled messages, auto replies, templates and API integration.',
+            'h1' => 'WhatsApp automation for business',
+            'lead' => 'Customer messages and order alerts run by themselves on WhatsApp, from our platform Tawhub.',
+            'body' => [
+                'Most of your customers are on WhatsApp, and answering every message by hand takes your team’s time. Our platform Tawhub puts it all in one panel: campaigns to your customer lists, scheduled messages and automatic replies to common questions.',
+                'If you run a store or an internal system, we connect it to WhatsApp through an API: order confirmations, shipping updates, appointment reminders or alerts for your team. We learn how you work first, then set up the connection and templates with you.',
+            ],
+            'for' => [
+                'An online store that wants order confirmations and updates on WhatsApp',
+                'A clinic or service centre that needs appointment reminders',
+                'A company that wants WhatsApp alerts from its internal system',
+            ],
+            'get' => [
+                'Your account set up on Tawhub',
+                'Message templates and auto replies that fit your business',
+                'Scheduled messages and campaigns to your customer lists',
+                'API integration with your website, store or system',
+                'Training for your team',
+            ],
+            'faq' => [
+                ['q' => 'How is Tawhub related to E-Data 360?', 'a' => 'Tawhub is one of our products. We set it up for you and connect it to your systems.'],
+                ['q' => 'Can it connect to my store or system?', 'a' => 'Yes. There is a REST API and a WordPress and WooCommerce plugin. We review your system with you before connecting it.'],
+                ['q' => 'Can I message any number?', 'a' => 'We advise messaging customers who agreed to hear from you and following WhatsApp’s policies, to keep your number safe.'],
             ],
         ],
         'powerpoint-presentations' => [
