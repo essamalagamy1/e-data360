@@ -1,9 +1,9 @@
-@props(['projects'])
+@props(['projects', 'to' => null])
 <section class="x-section" aria-labelledby="work-title">
     <div class="x-wrap">
         <header class="x-head x-head--row">
             <h2 id="work-title">{{ __('seo.ui.work') }}</h2>
-            <a class="x-link-btn" href="{{ route('portfolio') }}">{{ __('seo.ui.all_work') }}</a>
+            <a class="x-link-btn" href="{{ route('portfolio', $to ?? []) }}">{{ __('seo.ui.all_work') }}</a>
         </header>
         <p class="x-sp__note">{{ __('seo.ui.demo_note') }}</p>
         <div class="x-tiles">

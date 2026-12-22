@@ -92,24 +92,24 @@ function initGalleries(data) {
         const teaser = node.hasAttribute('data-teaser');
         const items = teaser ? data.projects.slice(0, 18) : data.projects;
         const g = createGallery(node, { items, t, teaser, total: teaser ? data.projects.length : 0, onOpen: open });
-        if (!teaser) initPortfolioControls(g, data.projects, t, data.selectedType, open);
+        if (!teaser) initPortfolioControls(g, data.projects, t, data, open);
     });
     overlay.fromHash(data.projects);
 }
 
 // Filters and layout switch on the portfolio page.
-function initPortfolioControls(g, all, t, selected, open) {
+function initPortfolioControls(g, all, t, { selectedType: selected, topic }, open) {
     const filters = document.querySelector('[data-filters]');
     const modes = document.querySelector('[data-modes]');
     const count = document.querySelector('[data-count]');
     const empty = document.querySelector('[data-empty]');
     let current = all;
-    // the menu-style showcase sits beside the 3D layouts as one more way to look; it is the first one
+    // the menu-style showcase sits beside the 3D layouts as one more way to look; the plain grid comes first
     const psNode = document.querySelector('[data-pshow]');
     const stage = document.querySelector('.x-pf-stage');
     const ps = psNode ? createProjectShow(psNode, { items: all, t, wa: psNode.dataset.wa, onOpen: open }) : null;
     const useShow = (on) => { ps?.setActive(on); if (stage) stage.hidden = on; if (!on) requestAnimationFrame(() => dispatchEvent(new Event('resize'))); };
-    useShow(!!ps);
+    useShow(false);
 
     const setCount = () => { if (count) count.textContent = (t.count || ':count').replace(':count', current.length); };
 
@@ -118,7 +118,7 @@ function initPortfolioControls(g, all, t, selected, open) {
         if (!b) return;
         filters.querySelectorAll('[data-filter]').forEach((x) => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
         const f = b.dataset.filter;
-        current = f === 'all' ? all : all.filter((p) => p.types.some((x) => x.slug === f));
+        current = f === 'all' ? all : f === 'topic' ? topic.slugs.map((s) => all.find((p) => p.slug === s)).filter(Boolean) : all.filter((p) => p.types.some((x) => x.slug === f));
         if (empty) empty.hidden = current.length > 0;
         g.setItems(current);
         if (current.length) ps?.setItems(current);
@@ -132,13 +132,14 @@ function initPortfolioControls(g, all, t, selected, open) {
         const m = b.dataset.modeBtn;
         useShow(m === 'show');
         if (m !== 'show') g.setMode(m);
-        try { localStorage.setItem('e360-gallery-v4', m); } catch {}
+        try { localStorage.setItem('e360-gallery-v5', m); } catch {}
     });
     try {
-        const saved = localStorage.getItem('e360-gallery-v4');
+        const saved = localStorage.getItem('e360-gallery-v5');
         const btn = saved && modes?.querySelector(`[data-mode-btn="${saved}"]`);
         btn?.click();
     } catch {}
-    if (selected) filters?.querySelector(`[data-filter="${CSS.escape(selected)}"]`)?.click();
+    if (topic) filters?.querySelector('[data-filter="topic"]')?.click();
+    else if (selected) filters?.querySelector(`[data-filter="${CSS.escape(selected)}"]`)?.click();
     setCount();
 }

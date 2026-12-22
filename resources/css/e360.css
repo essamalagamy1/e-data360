@@ -1901,3 +1901,26 @@ html[lang="en"] .x-client--name span { direction: ltr; }
 .x-footer__tags b { color: var(--ink-2); }
 .x-footer__tags a { color: inherit; text-decoration: none; }
 .x-footer__tags a:hover { color: var(--accent); }
+
+
+/* ---------- all projects side by side (first view of /portfolio, and the home page on phones): poster above, name below ---------- */
+.x-gallery, .x-gallery .x-card { touch-action: pan-y; }
+.x-gallery[data-mode="grid"], .x-gallery[data-mode="grid"] .x-card { touch-action: auto; }
+.x-gallery[data-mode="grid"] .x-card { aspect-ratio: auto; display: flex; flex-direction: column; background: var(--bg-2); text-align: start; text-decoration: none; box-shadow: 0 14px 34px -24px rgba(0, 27, 53, .45); }
+.x-gallery[data-mode="grid"] .x-card img { height: auto; aspect-ratio: 16 / 10; }
+.x-gallery[data-mode="grid"] .x-card::after { display: none; }
+.x-gallery[data-mode="grid"] .x-card__t { position: static; color: var(--ink); margin: 12px 14px 14px; font-size: .95rem; line-height: 1.5; }
+@media (max-width: 760px) {
+    .x-gallery--teaser[data-mode="grid"] { height: auto; }
+    .x-gallery--teaser[data-mode="grid"] .x-card:nth-child(n+9) { display: none; }
+    .x-gallery[data-mode="grid"] .x-gallery__scene { grid-template-columns: 1fr 1fr; gap: 12px; width: calc(100% - 32px); }
+    .x-gallery[data-mode="grid"] .x-card { border-radius: 14px; }
+    .x-gallery[data-mode="grid"] .x-card__t { margin: 9px 10px 11px; font-size: .8rem; }
+    /* one row of filters you swipe, so the posters start higher on the screen */
+    .x-pf-filters { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -16px; padding-inline: 16px; max-width: 100vw; }
+    .x-pf-filters::-webkit-scrollbar { display: none; }
+    .x-pf-filters button { flex: none; }
+    .x-pf-bar { margin-top: 18px; }
+    .x-pf-hero { padding-bottom: 6px; }
+    .x-pf-hero .x-notice { font-size: .82rem; padding: 10px 12px; }
+}

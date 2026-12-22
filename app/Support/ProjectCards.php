@@ -31,6 +31,7 @@ class ProjectCards
 
         return [
             'id' => $p->id,
+            'slug' => $p->slug,
             'title' => trim($p->title),
             'url' => route('projects.show', $p),
             'img' => Thumb::url($p->main_image, 640),

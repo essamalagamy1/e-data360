@@ -14,6 +14,7 @@ class ProjectController extends Controller
         return view('pages.portfolio', [
             'projects' => \App\Support\ProjectCards::all(),
             'selectedType' => $request->query('type'),
+            'topic' => \App\Support\ProjectTopics::find($request->query('for')),
             'seo' => SeoSetting::where('page', 'portfolio')->first(),
             'companySettings' => \App\Models\CompanySetting::first(),
         ]);

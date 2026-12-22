@@ -66,7 +66,11 @@
     </section>
 
     @if($projects->count())
-        <x-e360.related-work :projects="$projects" />
+        <x-e360.related-work :projects="$projects" :to="[
+            'power-bi-dashboards' => ['type' => 'dashbord-power-bi'], 'excel-dashboards' => ['type' => 'dashbord-excel'],
+            'performance-tracking' => ['for' => 'kpi'], 'powerpoint-presentations' => ['for' => 'reports'],
+            'websites-and-systems' => ['for' => 'websites'], 'whatsapp-automation' => ['for' => 'websites'],
+        ][$key] ?? []" />
     @endif
 
     <x-e360.faq :items="$copy['faq']" />

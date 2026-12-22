@@ -94,12 +94,13 @@ const LAYOUTS = {
 };
 
 export function createGallery(root, { items, t = {}, teaser = false, total = 0, onOpen }) {
-    let mode = root.dataset.startMode || root.dataset.mode || 'ring';
+    // phones start with every project side by side; a ring is hard to read at that width
+    let mode = (teaser && innerWidth <= 760 && 'grid') || root.dataset.startMode || root.dataset.mode || 'ring';
     root.dataset.mode = mode;
     let list = [];
     let cards = [];
     let pos = 0, target = 0, scrollShift = 0;
-    let raf = 0, visible = false, auto = (teaser || mode === 'coil') && !reducedMotion(), idleUntil = 0, hover = false;
+    let raf = 0, visible = false, auto = (teaser || mode === 'coil' || mode === 'ring') && !reducedMotion(), idleUntil = 0, hover = false;
     let drag = null;
     let geo = { W: 0, H: 0, cw: 260, n: 0, rows: 3, dir: 1, slots: 14, step: teaser ? 120 : 160, teaser };   // the home ring sits higher in a shorter box
     let nowIdx = -1;
@@ -143,7 +144,7 @@ export function createGallery(root, { items, t = {}, teaser = false, total = 0, 
         list = next.slice();
         cards = list.map((p, i) => {
             const b = el('button', { type: 'button', class: 'x-card', 'aria-label': p.title, 'data-i': i }, [
-                el('img', { loading: 'lazy', decoding: 'async', alt: '', src: p.img }),
+                el('img', { loading: mode === 'grid' && i < 6 ? 'eager' : 'lazy', decoding: 'async', alt: '', src: p.img }),
                 el('span', { class: 'x-card__t', text: p.title }),
             ]);
             b.addEventListener('click', (e) => {
@@ -284,7 +285,8 @@ export function createGallery(root, { items, t = {}, teaser = false, total = 0, 
     };
     root.addEventListener('pointerup', end);
     root.addEventListener('pointercancel', end);
-    root.addEventListener('lostpointercapture', end);
+    // on touch the card holds the pointer first: handing it to the root fires this event from the card, and that is not the end of the drag
+    root.addEventListener('lostpointercapture', (e) => { if (e.target === root) end(e); });
 
     let wheelSnap = 0;
     root.addEventListener('wheel', (e) => {
@@ -328,7 +330,7 @@ export function createGallery(root, { items, t = {}, teaser = false, total = 0, 
     addEventListener('scroll', () => {
         if (!visible) return;
         if (spiral()) { fromScroll(); kick(); return; }
-        if (!teaser || reducedMotion()) return;
+        if (!teaser || mode === 'grid' || reducedMotion()) return;
         const r = root.getBoundingClientRect();
         scrollShift = ((r.top + r.height / 2 - innerHeight / 2) / innerHeight) * -2.2;
         kick();
@@ -348,7 +350,7 @@ export function createGallery(root, { items, t = {}, teaser = false, total = 0, 
         mode = m;
         root.dataset.mode = m;
         cards.forEach((c) => { c.style.transform = ''; c.style.opacity = ''; c.style.filter = ''; c.classList.remove('is-out', 'is-front'); c.tabIndex = 0; });
-        if (m === 'coil' && !reducedMotion()) auto = true;
+        if ((m === 'coil' || m === 'ring') && !reducedMotion()) auto = true;
         scrollShift = 0;
         nowIdx = -1;
         if (was === 'spiral') pos = target = Math.round(pos);

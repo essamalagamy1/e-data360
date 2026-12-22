@@ -24,13 +24,15 @@
             ],
         ],
     ];
+    // «all work» opens on this sector's own samples
+    $work = ['for' => ['healthcare' => 'health', 'sales-and-business' => 'sales'][$key] ?? $key];
 @endphp
 <x-layouts.e360 :seo="$seo" page="sector" :company-settings="$companySettings">
 
     <x-e360.page-head :kicker="__($u.'sectors')" :title="$copy['h1']" :lead="$copy['lead']">
         <div class="x-hero__actions">
             <a class="x-btn x-btn--solid x-btn--lg" href="{{ route('request-design.create') }}">{{ __('site.nav.cta') }}</a>
-            <a class="x-btn x-btn--ghost x-btn--lg" href="{{ route('portfolio') }}">{{ __($u.'all_work') }}</a>
+            <a class="x-btn x-btn--ghost x-btn--lg" href="{{ route('portfolio', $work) }}">{{ __($u.'all_work') }}</a>
         </div>
         <x-e360.crumbs :items="$seo['crumbs']" />
     </x-e360.page-head>
@@ -50,7 +52,7 @@
     </section>
 
     @if($projects->count())
-        <x-e360.related-work :projects="$projects" />
+        <x-e360.related-work :projects="$projects" :to="$work" />
     @endif
 
     @if(count($quotes))

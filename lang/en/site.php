@@ -106,7 +106,7 @@ return [
 
     'work' => [
         'heading' => 'Samples of our work',
-        'lead' => 'We have delivered 480+ projects for 300+ clients. These are samples we designed to the same standard. The ring turns on its own: drag it, and press any sample to see the details.',
+        'lead' => 'We have delivered 480+ projects for 300+ clients. These are samples we designed to the same standard. Press any sample to see the details.',
         'notice' => 'Everything shown here is our own sample work with demo data. Our clients’ files and data stay private: we never show or share them.',
         'all' => 'All work',
         'open' => 'Open project',
@@ -116,7 +116,7 @@ return [
     'portfolio' => [
         'title' => 'Samples of our work',
         'lead' => 'Every sample in front of you at once. Switch the view, filter by type, and click any one for the details.',
-        'modes' => ['show' => 'Showcase', 'ring' => 'Ring'],
+        'modes' => ['grid' => 'All', 'ring' => 'Ring', 'show' => 'Showcase'],
         'show_open' => 'See details',
         'show_like' => 'I want one like this',
         'wa_like' => 'Hello, I would like a project like: ',
