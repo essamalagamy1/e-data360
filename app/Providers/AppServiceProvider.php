@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Database\PatientMySqlConnector;
 use App\Models\User;
 use App\View\Composers\AppComposer;
 use Illuminate\Support\Facades\Gate;
@@ -15,7 +16,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->bind('db.connector.mysql', PatientMySqlConnector::class);
     }
 
     /**
