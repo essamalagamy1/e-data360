@@ -41,6 +41,12 @@
             document.addEventListener('click', function (e) {
                 var a = e.target.closest && e.target.closest('a[href*="wa.me/"], a[href*="api.whatsapp.com/"]');
                 if (!a) return;
+                // the chat button is a WhatsApp link only as a fallback: when the Tawhub chat is loaded it opens the chat, so count it apart
+                var th = a.hasAttribute('data-chat') && document.getElementById('tawhub-embed-host');
+                if (th && th.shadowRoot && th.shadowRoot.querySelector('.tw-launcher')) {
+                    gtag('event', 'chat_open', { link_location: document.body.dataset.page || 'page' });
+                    return;
+                }
                 gtag('event', 'whatsapp_click', {
                     link_location: a.classList.contains('x-wa') ? 'floating_button' : (document.body.dataset.page || 'page'),
                     transport_type: 'beacon'
